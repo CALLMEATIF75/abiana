@@ -566,7 +566,7 @@ nav button.on .ic{filter:none}
     </div>
     <div class="panel">
       <h3>🌾 Seasons — Recovery</h3>
-      <p class="small mut">Kharif 2026 bills (159 bills, Rs 1,975,083) are in the app, but recovery has not started yet. Until you start it, Kharif 2026 stays out of the unpaid list, Patwari Report, Chowkidar Copy, Contacts list and dashboard totals. The bills are safe — nothing is deleted. You can still open Kharif 2026 directly from the season selector to see its bills.</p>
+      <p class="small mut">Kharif 2026 recovery started on 11 December 2026 (159 bills, Rs 1,975,083, due 19 May 2027). Kharif 2026 is included in the unpaid list, Patwari Report, Chowkidar Copy, Contacts list and dashboard totals. You can hide it again with the button below — the bills are never deleted.</p>
       <button class="btn block gold" id="kh26StartBtn">▶ Start Kharif 2026 Recovery</button>
       <p class="small" id="kh26Status" style="margin-top:8px"></p>
     </div>
@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v35";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -853,6 +853,16 @@ function lastDateOf(b){ return seasonLastDate(b.season_id); }
    Kharif 2026 from outstanding, which is the safe direction — the bills
    themselves are never deleted. */
 function kharif2026Started(){ return lsGetRaw(LS_KH26_STARTED) === "1"; }
+/* KHARIF 2026 RECOVERY STARTED (Numberdar, 11 Dec 2026: "Haan, recovery bhi
+   start kar do" — official e-bill PDF issued 11/12/2026, bills complete in
+   v35). One-time migration: flip the toggle ON once. The autostart flag
+   makes it run exactly once, so if the Numberdar later taps "Hide Again"
+   that choice sticks — this code never re-starts recovery behind him. */
+var LS_KH26_AUTOSTART = "abiana_kharif2026_autostart_v36";
+if(lsGetRaw(LS_KH26_AUTOSTART) !== "1"){
+  lsSetRaw(LS_KH26_STARTED, "1");
+  lsSetRaw(LS_KH26_AUTOSTART, "1");
+}
 function seasonStarted(sid){ return sid !== "kharif2026" || kharif2026Started(); }
 /* Latest season (in SEASON_ORDER) that has a last date, and that date —
    the operative deadline for cross-season prints (Chowkidar Copy, Contact
