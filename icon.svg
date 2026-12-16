@@ -1,12 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#047857"/>
-      <stop offset="1" stop-color="#064e3b"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2e4a8f"/>
+      <stop offset="0.55" stop-color="#16224a"/>
+      <stop offset="1" stop-color="#101a38"/>
     </linearGradient>
+    <linearGradient id="drop" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="0.55" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.08" r="0.75">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect x="0" y="0" width="512" height="512" rx="96" fill="url(#bg)"/>
-  <rect x="14" y="14" width="484" height="484" rx="84" fill="none" stroke="#d4af37" stroke-width="10"/>
-  <path d="M256 74 C256 74 128 252 128 338 a128 128 0 0 0 256 0 C384 252 256 74 256 74 Z" fill="#d4af37"/>
-  <text x="256" y="392" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="bold" fill="#064e3b" text-anchor="middle">A</text>
+  <rect x="0" y="0" width="512" height="512" rx="104" fill="url(#bg)"/>
+  <rect x="0" y="0" width="512" height="512" rx="104" fill="url(#glow)"/>
+  <rect x="16" y="16" width="480" height="480" rx="92" fill="none" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="9"/>
+  <ellipse cx="256" cy="428" rx="104" ry="20" fill="#000" opacity="0.35"/>
+  <path d="M256 62 C256 62 128 248 128 340 a128 128 0 0 0 256 0 C384 248 256 62 256 62 Z" fill="url(#drop)"/>
+  <ellipse cx="198" cy="322" rx="34" ry="66" fill="#fff" opacity="0.42" transform="rotate(-18 198 322)"/>
+  <path d="M256 62 C256 62 128 248 128 340 a128 128 0 0 0 256 0 C384 248 256 62 256 62 Z" fill="none" stroke="#92400e" stroke-opacity="0.4" stroke-width="7"/>
+  <text x="256" y="402" font-family="Georgia, 'Times New Roman', serif" font-size="138" font-weight="bold" fill="#16224a" text-anchor="middle">A</text>
 </svg>
