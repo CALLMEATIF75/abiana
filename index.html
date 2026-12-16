@@ -670,7 +670,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.11";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.12";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2906,8 +2906,10 @@ function farmerBillHtml(b){
     + sumRow("Current Amount", fmtN(effAmt(b)), "")
     + (paid > 0 ? sumRow("Paid to Date", fmtN(paid), "") : "")
     + sumRow("Total Payable Amount", fmtN(rem), "")
-    + sumRow("Payable Amount (Within Due Date)", fmtN(payDue), "")
-    + sumRow("Payable Amount (After Due Date)", fmtN(payAfter), "#fde8e8")
+    /* Paid bill par within/after due wali lines nahi aati — dono 0 hoti
+       hain, Atif ne kaha ye 0 wali lines hata do (16 Dec 2026). */
+    + (rem>0 ? sumRow("Payable Amount (Within Due Date)", fmtN(payDue), "")
+             + sumRow("Payable Amount (After Due Date)", fmtN(payAfter), "#fde8e8") : "")
     + '</div>'
     + '<div style="font-size:16px;font-weight:800;margin:14px 0 2px">Last Date for Payment: ' + esc(longDate(lastDateOf(b))) + '</div>'
     + '<div style="font-size:12px;margin-bottom:18px">' + payLine + '</div>'
