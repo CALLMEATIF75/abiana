@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.6";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.7";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2256,17 +2256,18 @@ function paidStampHtml(size){
 function receiptSigBlock(lang, b){
   var pd = paidDateStr(b);
   var dateLab = lang==="ur" ? "تاریخ ادائیگی" : "Paid Date";
-  var paidBadge = pd
-    ? '<div style="text-align:center;margin:16px 0 10px"><div style="display:inline-block;border:3px solid #1a7a1a;color:#1a7a1a;padding:6px 26px;font-size:22px;font-weight:800;letter-spacing:3px">PAID</div>'
-      + '<div style="font-size:13px;font-weight:700;margin-top:5px">' + dateLab + ': ' + esc(pd) + '</div></div>'
+  /* PAID badge uper nahi (user, 16 Dec 2026) — gol PAID stamp neeche
+     signature/stamp wali line ke center mein hai, paid date us ke neeche. */
+  var paidDateLine = pd
+    ? '<div style="font-size:12px;font-weight:700;margin-top:5px">' + dateLab + ': ' + esc(pd) + '</div>'
     : '';
   var inner = lang==="ur"
     ? '<div class="sname urdu">محمد عاطف</div><div class="stitle urdu">نمبردار، چک نمبر 130/1-L</div>'
     : '<div class="sname">Muhammad Atif</div><div class="stitle">Numberdar, Chak No. 130/1-L</div>';
-  return paidBadge
+  return ''
     + '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;page-break-inside:avoid">'
     + '<div style="text-align:center"><img src="' + STAMP_IMG + '" style="width:165px;display:block" alt=""><div style="font-size:11px;color:#333">Stamp</div></div>'
-    + '<div style="flex:1;text-align:center;padding-bottom:2px">' + paidStampHtml(104) + '</div>'
+    + '<div style="flex:1;text-align:center;padding-bottom:2px">' + paidStampHtml(104) + paidDateLine + '</div>'
     + '<div class="sigbox"><img src="' + SIGN_IMG + '" style="height:52px;display:block;margin:0 auto 2px" alt=""><div class="line"></div>' + inner + '</div></div>';
 }
 function nameCell(b, lang, father){
