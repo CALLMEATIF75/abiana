@@ -583,7 +583,7 @@ nav button.on .ic{filter:none}
       <p class="small mut" id="installHint" style="margin-top:8px">Agar install prompt na aye: Chrome menu (⋮) → <b>Install app / Add to Home screen</b> dabao. · If no prompt appears, use Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
       <button class="btn block gold" id="updateBtn" style="margin-top:12px">🔄 Reload — Naya Version Lagao (Update)</button>
       <p class="small mut" style="margin-top:8px">Naya version check karke lagata hai aur app dobara kholta hai. Tumhari entries (payments, bills) mehfooz rehti hain — update mein kuch delete nahi hota.</p>
-      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.2</b></p>
+      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.3</b></p>
     </div>
     <div class="panel">
       <h3>☁️ Data Sync — Kai ke paas copy</h3>
@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.2";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.3";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -1245,6 +1245,24 @@ function tryUnlock(){
 }
 
 /* ==================== NAVIGATION ==================== */
+/* Android back button (16 Dec 2026): har screen/overlay history mein
+   push hoti hai, back dabane par popstate pichli screen par le jata hai.
+   App sirf home (dashboard) par back dabane se band hogi. */
+var navFromPop = false;
+function navPush(state){
+  if(navFromPop) return;
+  try{ history.pushState(state, ""); }catch(e){}
+}
+if(typeof window !== "undefined" && window.addEventListener){
+  window.addEventListener("popstate", function(ev){
+    var st = ev.state || {};
+    navFromPop = true;
+    if(st.overlay !== "detail" && $("detailOverlay").classList.contains("open")) closeDetail();
+    if(st.overlay !== "add" && $("addOverlay").classList.contains("open")) closeAddBill();
+    if(!st.overlay) switchView(st.view || "dashboard");
+    navFromPop = false;
+  });
+}
 function switchView(name){
   currentViewName = name;
   var views = document.querySelectorAll(".view");
@@ -1256,6 +1274,7 @@ function switchView(name){
   if(name==="dashboard") renderDashboard();
   if(name==="farmers") renderFarmers();
   if(name==="contacts") renderContacts();
+  if(name !== "dashboard") navPush({view:name});
 }
 
 /* Polish (27 Nov 2026, C2): the Farmers search bar is sticky below the
@@ -1536,6 +1555,7 @@ function openDetail(b){
   $("detailTitle").textContent = "Khata " + b.khata + " — " + b.name;
   renderDetail();
   $("detailOverlay").classList.add("open");
+  navPush({overlay:"detail", view:currentViewName});
   /* Keyboard users land on the Back control, not nowhere (§04: focus
      must go somewhere visible on open). Guarded: vm harness stubs
      may not implement focus. Focusing a button never opens the
@@ -1543,7 +1563,9 @@ function openDetail(b){
   var db = $("detailBack"); if(db && db.focus) db.focus();
 }
 function closeDetail(){ $("detailOverlay").classList.remove("open"); currentBill = null; refreshLists(); }
-$("detailBack").addEventListener("click", closeDetail);
+$("detailBack").addEventListener("click", function(){
+  if(history.state && history.state.overlay === "detail") history.back(); else closeDetail();
+});
 
 /* Owner Edit control (22 Oct 2026): set a bill's whole status in one tap.
    Paid / Collected replace the bill's payment entries with a single full
@@ -1787,7 +1809,7 @@ function bindDetailEvents(b, pays){
 
 
 /* ==================== ADD MISSING BILL ==================== */
-function openAddBill(){ $("addOverlay").classList.add("open");
+function openAddBill(){ $("addOverlay").classList.add("open"); navPush({overlay:"add", view:currentViewName});
   /* Focus the first field — the user opened this overlay to type, so
      the keyboard opening here is the point, not a side effect. */
   var k = $("abKhata"); if(k && k.focus) k.focus();
@@ -1795,7 +1817,9 @@ function openAddBill(){ $("addOverlay").classList.add("open");
 function closeAddBill(){ $("addOverlay").classList.remove("open"); }
 $("addBillBtn").addEventListener("click", openAddBill);
 $("addBillBtn2").addEventListener("click", openAddBill);
-$("addBack").addEventListener("click", closeAddBill);
+$("addBack").addEventListener("click", function(){
+  if(history.state && history.state.overlay === "add") history.back(); else closeAddBill();
+});
 $("abSave").addEventListener("click", function(){
   var nowMs = Date.now();
   if(nowMs - lastAbSaveAt < DOUBLE_SUBMIT_MS) return; /* double-tap: ignore (§08) */
