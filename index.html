@@ -583,7 +583,7 @@ nav button.on .ic{filter:none}
       <p class="small mut" id="installHint" style="margin-top:8px">Agar install prompt na aye: Chrome menu (⋮) → <b>Install app / Add to Home screen</b> dabao. · If no prompt appears, use Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
       <button class="btn block gold" id="updateBtn" style="margin-top:12px">🔄 Reload — Naya Version Lagao (Update)</button>
       <p class="small mut" style="margin-top:8px">Naya version check karke lagata hai aur app dobara kholta hai. Tumhari entries (payments, bills) mehfooz rehti hain — update mein kuch delete nahi hota.</p>
-      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.3</b></p>
+      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.4</b></p>
     </div>
     <div class="panel">
       <h3>☁️ Data Sync — Kai ke paas copy</h3>
@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.3";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.4";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2818,9 +2818,9 @@ function receiptHtml(b, lang){
     + '<tr class="tot"><td colspan="2">' + esc(L.total) + ' ' + esc(L.received) + '</td><td class="num">' + fmtN(paid) + '</td><td></td></tr></tbody></table>'
     + '<table style="margin-top:10px"><colgroup><col style="width:22%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:18%"></colgroup><thead><tr><th>' + esc(L.bill) + '</th><th class="num">' + esc(L.latefee||"Late Fee (Rs)") + '</th><th class="num">' + esc(L.paid) + '</th><th class="num">' + esc(L.rem) + '</th><th>' + esc(L.status) + '</th></tr></thead>'
     + '<tbody><tr><td class="num">' + fmtN(b.amt) + '</td><td class="num">' + fmtN(Math.max(0, effAmt(b)-b.amt)) + '</td><td class="num">' + fmtN(paid) + '</td><td class="num">' + fmtN(rem) + '</td><td>' + esc(L[st]) + '</td></tr></tbody></table>'
-    + '<div style="margin:14px 0 4px;padding:14px 16px;background:#fff3cd;border:3px solid #b45f06;border-radius:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact">'
-    + '<div style="font-size:14px;font-weight:800;letter-spacing:1px">' + esc(L.totaldue||"TOTAL TO PAY") + '</div>'
-    + '<div style="font-size:38px;font-weight:900;line-height:1.25">Rs ' + fmtN(rem) + '</div></div>'
+    + '<div style="margin:12px 0 4px;padding:8px 14px;background:#fff3cd;border:2px solid #b45f06;border-radius:6px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact">'
+    + '<div style="font-size:11.5px;font-weight:800;letter-spacing:1px">' + esc(L.totaldue||"TOTAL TO PAY") + '</div>'
+    + '<div style="font-size:23px;font-weight:900;line-height:1.3">Rs ' + fmtN(rem) + '</div></div>'
     + '<p style="margin-top:12px"><b>' + esc(L.words) + ':</b> Rupees ' + amountWords(paid) + ' Only</p>'
     + receiptSigBlock(lang, b) + docFoot(L.receipt);
   return h;
@@ -2877,7 +2877,7 @@ function farmerBillHtml(b){
     + '<div style="margin-bottom:12px">'
     + sumRow("Current Amount", fmtN(effAmt(b)), "")
     + (paid > 0 ? sumRow("Paid to Date", fmtN(paid), "") : "")
-    + '<div style="display:flex;align-items:center;padding:12px 14px;margin:6px 0;background:#fff3cd;border:3px solid #b45f06;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="flex:1;font-size:16px;font-weight:900;letter-spacing:.5px">TOTAL TO PAY</span><span style="font-size:32px;font-weight:900">Rs ' + fmtN(rem) + '</span></div>' 
+    + '<div style="display:flex;align-items:center;padding:8px 14px;margin:6px 0;background:#fff3cd;border:2px solid #b45f06;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact"><span style="flex:1;font-size:13.5px;font-weight:900;letter-spacing:.5px">TOTAL TO PAY</span><span style="font-size:23px;font-weight:900">Rs ' + fmtN(rem) + '</span></div>' 
     + sumRow("Payable Amount (Within Due Date)", fmtN(payDue), "")
     + sumRow("Payable Amount (After Due Date)", fmtN(payAfter), "#fde8e8")
     + '</div>'
