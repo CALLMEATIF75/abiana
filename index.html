@@ -583,7 +583,7 @@ nav button.on .ic{filter:none}
       <p class="small mut" id="installHint" style="margin-top:8px">Agar install prompt na aye: Chrome menu (⋮) → <b>Install app / Add to Home screen</b> dabao. · If no prompt appears, use Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
       <button class="btn block gold" id="updateBtn" style="margin-top:12px">🔄 Reload — Naya Version Lagao (Update)</button>
       <p class="small mut" style="margin-top:8px">Naya version check karke lagata hai aur app dobara kholta hai. Tumhari entries (payments, bills) mehfooz rehti hain — update mein kuch delete nahi hota.</p>
-      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.4</b></p>
+      <p class="small" id="updStatus" style="margin-top:6px"><b>Abiana Manager — Version v36.5</b></p>
     </div>
     <div class="panel">
       <h3>☁️ Data Sync — Kai ke paas copy</h3>
@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.4";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.5";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2917,6 +2917,7 @@ function printFarmerBill(b, lang){ doPrint(farmerBillHtml(b), "en", true); }
 function downloadDocImage(html, lang, plain, filename){
   try{
     var stage = document.createElement("div");
+    stage.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
     stage.id = "printArea";
     stage.style.cssText = "display:block;position:fixed;left:-10000px;top:0;width:794px;background:#fff;padding:24px;";
     stage.innerHTML = plain ? ('<div>' + html + '</div>')
@@ -2929,7 +2930,10 @@ function downloadDocImage(html, lang, plain, filename){
           if(t.indexOf("#printArea")===0 || t.indexOf(".urdu")===0) css += t + "\n"; }
       }catch(e){}
     }
-    var w = 794, hgt = Math.ceil(stage.scrollHeight) + 48;
+    var w = 794, hgt = Math.ceil(stage.getBoundingClientRect().height) + 8;
+    /* Serialize se pehle off-screen position hatao — warna image ke andar
+       bhi receipt -10000px par chali jati hai aur blank safed image banti hai. */
+    stage.style.position = "static"; stage.style.left = "0";
     var xml = new XMLSerializer().serializeToString(stage);
     document.body.removeChild(stage);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + hgt + '">'
