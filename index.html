@@ -288,9 +288,9 @@ nav button.on .ic{filter:none}
 /* ---------- Print ---------- */
 #printArea{display:none}
 @media print{
-  body{padding:0;background:#fff}
+  html,body{padding:0;background:#fff;height:auto !important;overflow:visible !important}
   header,main,nav,.overlay,#lockScreen,.fab{display:none !important}
-  #printArea{display:block !important}
+  #printArea{display:block !important;position:static !important;visibility:visible !important}
   @page{size:A4 portrait;margin:10mm}
   thead{display:table-header-group}
   tr{break-inside:avoid}
@@ -669,7 +669,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.7";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.8";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2267,7 +2267,7 @@ function receiptSigBlock(lang, b){
   return ''
     + '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;page-break-inside:avoid">'
     + '<div style="text-align:center"><img src="' + STAMP_IMG + '" style="width:165px;display:block" alt=""><div style="font-size:11px;color:#333">Stamp</div></div>'
-    + '<div style="flex:1;text-align:center;padding-bottom:2px">' + paidStampHtml(104) + paidDateLine + '</div>'
+    + '<div style="flex:1;text-align:center;padding-bottom:2px">' + (pd ? paidStampHtml(104) + paidDateLine : '') + '</div>'
     + '<div class="sigbox"><img src="' + SIGN_IMG + '" style="height:52px;display:block;margin:0 auto 2px" alt=""><div class="line"></div>' + inner + '</div></div>';
 }
 function nameCell(b, lang, father){
@@ -2299,7 +2299,16 @@ function doPrint(html, lang, plain){
     var restoreDir = function(){ document.documentElement.removeAttribute("dir"); window.removeEventListener("afterprint", restoreDir); };
     window.addEventListener("afterprint", restoreDir);
   }
-  setTimeout(function(){ window.print(); }, 60);
+  /* Blank print se bachao: layout settle + stamp/signature images load
+     hone ke baad hi print dialog kholo. */
+  var pa = $("printArea"); void pa.offsetHeight;
+  var imgs = pa.querySelectorAll("img"), pending = 0, fired = false;
+  function fire(){ if(fired) return; fired = true; setTimeout(function(){ window.print(); }, 120); }
+  imgs.forEach(function(im){ if(!im.complete){ pending++;
+    im.addEventListener("load", function(){ if(--pending<=0) fire(); });
+    im.addEventListener("error", function(){ if(--pending<=0) fire(); }); } });
+  if(!pending) fire();
+  setTimeout(fire, 1500); /* safety: image atak jaye to bhi print khule */
 }
 /* Print Centre — ONE unified form (user, 14 Nov 2026): Season + Report Type
    + Language + a single Print / Save PDF button. The old separate buttons
@@ -2897,7 +2906,7 @@ function farmerBillHtml(b){
     + '<div style="font-size:16px;font-weight:800;margin:14px 0 2px">Last Date for Payment: ' + esc(longDate(lastDateOf(b))) + '</div>'
     + '<div style="font-size:12px;margin-bottom:18px">' + payLine + '</div>'
     + '<div style="display:flex;gap:28px;margin-bottom:6px">'
-    + '<div style="flex:0 0 auto;text-align:center"><div style="font-size:11px;color:#444;margin-bottom:4px">Stamp</div>' + paidStampHtml(92) + '</div>'
+    + '<div style="flex:0 0 auto;text-align:center"><div style="font-size:11px;color:#444;margin-bottom:4px">Stamp</div>' + (rem<=0 ? paidStampHtml(92) : '<div style="border:1px solid #888;width:95px;height:60px;margin:0 auto"></div>') + '</div>'
     + '<div style="flex:1"><div style="font-size:11px;color:#444;margin-bottom:4px">Signature</div><div style="border-bottom:1px solid #888;height:60px"></div></div>'
     + '<div style="flex:1"><div style="font-size:11px;color:#444;margin-bottom:4px">Paid Date</div><div style="border-bottom:1px solid #888;height:60px"></div></div>'
     + '</div>'
