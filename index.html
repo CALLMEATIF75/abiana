@@ -670,7 +670,7 @@ nav button.on .ic{filter:none}
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.10";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.11";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2939,10 +2939,14 @@ function farmerBillHtml(b){
     + '<div style="font-size:13px;font-weight:800;margin-bottom:8px">Last Date for Payment: ' + esc(longDate(lastDateOf(b))) + '</div>'
     + '<div style="font-size:12px">' + payLine + '</div>'
     + '</div>';
+  /* Paid bill: sirf customer copy — neeche wali bank copy cut kar di jati
+     hai (bank mein jama karana baqi nahi raha). Unpaid/partial par bank
+     copy rehti hai. */
   var h = '<div style="color:#000;padding:4px;font-size:13px">'
     + upper
-    + '<div style="border-top:2px dashed #000;margin:10px 0 12px;padding-top:6px;text-align:center;font-size:12px">✂&nbsp; Cut here — bank copy below / customer copy above</div>'
-    + lower
+    + (rem<=0 ? ""
+      : '<div style="border-top:2px dashed #000;margin:10px 0 12px;padding-top:6px;text-align:center;font-size:12px">✂&nbsp; Cut here — bank copy below / customer copy above</div>'
+        + lower)
     + '</div>';
   return h;
 }
