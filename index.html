@@ -707,7 +707,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.14";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.16";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2335,7 +2335,19 @@ function chowFatherCell(b, lang){
   if(lang==="bi") return '<span class="urdu">' + esc(uf) + '</span><br><span style="font-size:11px;color:#555">' + esc(b.father||"") + '</span>';
   return esc(b.father||"");
 }
-function doPrint(html, lang, plain){
+/* PDF file name (user, 18 Dec 2026): Android/Chrome print-to-PDF page
+   title ko file name banata hai, is liye har print se pehle title usi
+   report ka naam rakho ("Kharif 2026 Bills", "Patwari Report — ..."),
+   print ke baad asal title wapas. Warna har PDF "Abiana Manager" banti hai. */
+var APP_TITLE = document.title;
+function seasonTitle(sid){ return (!sid || sid==="all") ? "All Outstanding" : SEASONS[sid].label; }
+function doPrint(html, lang, plain, title){
+  if(title){
+    document.title = title;
+    var restoreTitle = function(){ document.title = APP_TITLE; window.removeEventListener("afterprint", restoreTitle); };
+    window.addEventListener("afterprint", restoreTitle);
+    setTimeout(restoreTitle, 300000); /* safety: afterprint na aye to 5 min baad wapas */
+  }
   $("printArea").innerHTML = plain ? ('<div>' + html + '</div>') : ('<div class="docframe"' + (lang==="ur" ? ' dir="rtl"' : '') + '><div class="docframe-in">' + html + '</div></div>');
   if(lang==="ur"){
     document.documentElement.setAttribute("dir", "rtl");
@@ -2407,7 +2419,9 @@ function printReport(){
     + rowsHtml
     + totRow + '</tbody></table>'
     + sigBlock(lang) + docFoot(title);
-  doPrint(html, lang);
+  var pdfName = (listType==="paid" ? "Paid List" : listType==="unpaid" ? "Unpaid List" : "Personal Record")
+    + " — " + seasonTitle(season);
+  doPrint(html, lang, false, pdfName);
 }
 $("pGo").addEventListener("click", printReport);
 
@@ -2509,7 +2523,7 @@ function printChowkidar(){
     + '<td class="num">' + fmtN(gTot) + '</td></tr></tbody></table>'
     + footnote
     + sigBlock(lang) + docFoot(lang==="ur" ? "نقل برائے چوکیدار — بقایا آبیانہ کی فہرست" : "COPY FOR CHOWKIDAR — Outstanding Abiana List");
-  doPrint(h, lang);
+  doPrint(h, lang, false, "Chowkidar Report — All Outstanding");
 }
 
 /* ==================== CONTACT NUMBERS LIST (owner, 23 Oct 2026) ====================
@@ -2557,7 +2571,7 @@ function printContactList(){
       + noteLine
       + '<div class="chowline urdu" dir="rtl">آخری تاریخ: ' + esc(urLongDate(latestLastDate())) + '</div>'
       + '<div class="urdu" dir="rtl" style="font-size:18px;text-align:center;margin:26px 0">ابھی تک کسی کسان کا نمبر درج نہیں ہے۔</div>';
-    doPrint(h0, "ur");
+    doPrint(h0, "ur", false, "Contact Numbers List — All Outstanding");
     return;
   }
   var rowsHtml = "";
@@ -2579,7 +2593,7 @@ function printContactList(){
     + rowsHtml
     + '</tbody></table>'
     + '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: کل بقایا میں جہاں لاگو ہو، خریف 2024 اور ربیع 2025 کا بقایا بھی شامل ہے۔ خالی جگہ پر نمبر ہاتھ سے لکھا جا سکتا ہے۔</div>';
-  doPrint(h, "ur");
+  doPrint(h, "ur", false, "Contact Numbers List — All Outstanding");
 }
 /* ==================== ROMAN→URDU NAME TRANSLITERATOR (Patwari Report, 14 Nov 2026) ===
    The thekedar name is stored in English only, and a few farmer/father names
@@ -2825,12 +2839,13 @@ function pw2Table(lang, seasonId){
 function printPatwariReport(){
   var lang = pw2Lang();
   var season = $("pSeason").value, seasonId = season === "all" ? null : season;
-  if(lang === "ur"){ doPrint('<div class="pw2-doc" dir="rtl">' + pw2Table("ur", seasonId) + '</div>', "ur"); return; }
-  if(lang === "en"){ doPrint('<div class="pw2-doc" dir="ltr">' + pw2Table("en", seasonId) + '</div>', "en"); return; }
+  var pdfName = "Patwari Report — " + seasonTitle(season);
+  if(lang === "ur"){ doPrint('<div class="pw2-doc" dir="rtl">' + pw2Table("ur", seasonId) + '</div>', "ur", false, pdfName); return; }
+  if(lang === "en"){ doPrint('<div class="pw2-doc" dir="ltr">' + pw2Table("en", seasonId) + '</div>', "en", false, pdfName); return; }
   /* Bilingual: a complete Urdu table, then a complete English table on a
      fresh page — never two languages in one cell or one line. */
   doPrint('<div class="pw2-doc" dir="rtl">' + pw2Table("ur", seasonId) + '</div>'
-    + '<div class="pw2-doc" dir="ltr" style="page-break-before:always">' + pw2Table("en", seasonId) + '</div>', "bi");
+    + '<div class="pw2-doc" dir="ltr" style="page-break-before:always">' + pw2Table("en", seasonId) + '</div>', "bi", false, pdfName);
 }
 $("cPrintBtn").addEventListener("click", printContactList);
 
@@ -2890,7 +2905,7 @@ function receiptHtml(b, lang){
     + receiptSigBlock(lang, b) + docFoot(L.receipt);
   return h;
 }
-function printReceipt(b, lang){ doPrint(receiptHtml(b, lang), lang); }
+function printReceipt(b, lang){ doPrint(receiptHtml(b, lang), lang, false, "Receipt Khata " + b.khata + " — " + SEASONS[b.season_id].label); }
 
 /* Farmer bill — TWO-PART original e-Abiana bill (26 Oct 2026): the UPPER
    part is the customer copy the farmer keeps; the LOWER part is cut off
@@ -2989,7 +3004,7 @@ function farmerBillHtml(b){
     + '</div>';
   return h;
 }
-function printFarmerBill(b, lang){ doPrint(farmerBillHtml(b), "en", true); }
+function printFarmerBill(b, lang){ doPrint(farmerBillHtml(b), "en", true, "Bill Khata " + b.khata + " — " + SEASONS[b.season_id].label); }
 /* ALL BILLS DOWNLOAD (user, 18 Dec 2026): Print section mein season tabs —
    konsi season ke bills nikalne hain woh choose ho, phir tamam bills aik hi
    PDF mein, har bill alag page par, wahi farmerBillHtml design (paid par
@@ -3043,7 +3058,7 @@ function downloadAllBills(){
     if(i < bs.length){ setTimeout(step, 0); return; }
     btn.disabled = false;
     renderAbTabs();
-    doPrint(parts.join(""), "en", true);
+    doPrint(parts.join(""), "en", true, abSeason==="all" ? "All Seasons Bills" : SEASONS[abSeason].label + " Bills");
   }
   step();
 }
