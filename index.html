@@ -728,7 +728,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.24";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.25";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -901,12 +901,22 @@ function areaStr(b){ return b.kanal + "K " + b.marla + "M"; }
    A bill seeded Paid at the late amount (Kharif 2025, paid payable_late)
    must keep effAmt = payable_late — with >= it would drop to amt and the
    dashboard Jama would lose the late-fee part of every such payment. */
-function effAmt(b){
+function baseEffAmt(b){
   if(paidRaw(b) === b.amt) return b.amt;
   var ld = seasonLastDate(b.season_id) || b.due || "";
   if(ld && isPastDue(ld) && b.payable_late != null) return b.payable_late;
   return b.amt;
 }
+/* Chak 130 only (Numberdar, 19 Dec 2026): Rs 15 added inside the bill
+   amounts themselves — due and late both — with no separate line and no
+   mention on the bill. Bills already paid in full are untouched so they
+   never reopen as baqaya; Chak 131 is untouched. Late fee still applies
+   on the official amount only (payable_late is unchanged in the data). */
+function extraAmt(b){
+  if(billVillage(b) !== "chak130") return 0;
+  return paidRaw(b) < baseEffAmt(b) ? 15 : 0;
+}
+function effAmt(b){ return baseEffAmt(b) + extraAmt(b); }
 
 /* Per-season display override for the collection last date (bill data keeps its printed due date).
    Rabi 2026: the Assistant Commissioner has set 17/11/2026 as the last date for collection. */
@@ -1115,7 +1125,7 @@ function seedVideoStatuses(){
       : coll
       ? "Collected — official eAbiana app (video 22 Oct 2026). Paisay Numberdar ke paas, jama baqi."
       : "Paid — official eAbiana app video mein show nahi (22 Oct 2026)";
-    addPayment(b, effAmt(b), "2026-10-22", note, coll ? "collected" : "paid");
+    addPayment(b, baseEffAmt(b), "2026-10-22", note, coll ? "collected" : "paid");
   });
   seedCustomBaqayaBills();
   lsSetRaw(LS_SEEDED, "1");
@@ -1165,7 +1175,7 @@ function fixOwner22Oct(){
     var removals = [["kharif2025",102],["kharif2025",43],["rabi2026",43],["kharif2025",45],["rabi2026",82]];
     removals.forEach(function(r){
       var b = findBill(r[0], r[1]); if(!b) return;
-      if(paidRaw(b) === 0) addPayment(b, effAmt(b), "2026-10-22", "Paid — Numberdar ke hukam par baqaya list se hataya gaya (22 Oct 2026)", "paid");
+      if(paidRaw(b) === 0) addPayment(b, baseEffAmt(b), "2026-10-22", "Paid — Numberdar ke hukam par baqaya list se hataya gaya (22 Oct 2026)", "paid");
     });
     var b249 = findBill("kharif2025", 249);
     if(b249){
@@ -1173,7 +1183,7 @@ function fixOwner22Oct(){
       if(arr){
         var seedNote = "Paid — official eAbiana app video mein show nahi (22 Oct 2026)";
         for(var i=0;i<arr.length;i++){
-          if(arr[i] && Number(arr[i].amount)===effAmt(b249) && arr[i].note===seedNote){ arr.splice(i,1); break; }
+          if(arr[i] && Number(arr[i].amount)===baseEffAmt(b249) && arr[i].note===seedNote){ arr.splice(i,1); break; }
         }
         if(!arr.length) delete payments.kharif2025[payKey(b249)];
         savePayments();
@@ -1649,8 +1659,8 @@ function refreshLists(){ renderDashboard(); renderFarmers(); renderContacts(); }
 function waDigits(num){ var d = String(num||"").replace(/\D/g,""); if(d.slice(0,2)==="92") return d; if(d.charAt(0)==="0") return "92" + d.slice(1); return d; }
 function waShareUrl(b){
   var msg = "Assalam-o-Alaikum " + b.name + ", Khata " + b.khata + " — " + SEASONS[b.season_id].label
-    + " abiana bill: " + fmt(remaining(b)) + " baqaya hai (bill " + fmt(b.amt)
-    + (effAmt(b)>b.amt ? ", late fee ke sath " + fmt(effAmt(b)) : "") + "). Last date: "
+    + " abiana bill: " + fmt(remaining(b)) + " baqaya hai (bill " + fmt(b.amt + extraAmt(b))
+    + (baseEffAmt(b)>b.amt ? ", late fee ke sath " + fmt(effAmt(b)) : "") + "). Last date: "
     + (lastDateOf(b) ? longDate(lastDateOf(b)) : "—") + ". — " + metaForBill(b).numberdar + ", Numberdar " + metaForBill(b).short;
   var num = waDigits(getContact(b.khata).owner);
   var base = num ? "https://wa.me/" + num : "https://wa.me/";
@@ -1726,10 +1736,10 @@ function detailBillCardHtml(b, st, paid, raw, rem){
      + '<div class="kv"><span>Area</span><span>' + b.kanal + ' Kanal ' + b.marla + ' Marla</span></div>'
      + '<div class="kv"><span>Issue Date</span><span>' + esc(b.issue||"—") + '</span></div>'
      + '<div class="kv"><span>' + (b.season_id==="rabi2026" ? "Last Date" : "Due Date") + '</span><span>' + esc(lastDateOf(b) || "—") + '</span></div>'
-     + '<div class="kv"><span>Bill Amount</span><span>' + fmt(b.amt) + '</span></div>'
-     + (effAmt(b) > b.amt ? '<div class="kv"><span>Late Fee</span><span>' + fmt(effAmt(b)-b.amt) + '</span></div>'
+     + '<div class="kv"><span>Bill Amount</span><span>' + fmt(b.amt + extraAmt(b)) + '</span></div>'
+     + (baseEffAmt(b) > b.amt ? '<div class="kv"><span>Late Fee</span><span>' + fmt(baseEffAmt(b)-b.amt) + '</span></div>'
        + '<div class="kv"><span>Payable Now</span><span><b>' + fmt(effAmt(b)) + '</b></span></div>' : '')
-     + '<div class="kv"><span>Payable After Due Date</span><span>' + fmt(b.payable_late!=null ? b.payable_late : b.amt) + '</span></div>'
+     + '<div class="kv"><span>Payable After Due Date</span><span>' + fmt((b.payable_late!=null ? b.payable_late : b.amt) + extraAmt(b)) + '</span></div>'
      + '<div class="kv"><span>Total Paid</span><span style="color:var(--em2)">' + fmt(paid) + (raw>paid ? ' (actual ' + fmt(raw) + ')' : '') + '</span></div>'
      + (function(){ var sp = billSplit(b); return '<div class="kv"><span>Paid (Deposited)</span><span style="color:var(--green)">' + fmt(sp.jama) + '</span></div>'
      + '<div class="kv"><span>Collected (With Numberdar)</span><span style="color:var(--amber)">' + fmt(sp.paas) + '</span></div>'; })()
@@ -3924,7 +3934,7 @@ function receiptHtml(b, lang){
     + rows
     + '<tr class="tot"><td colspan="2">' + esc(L.total) + ' ' + esc(L.received) + '</td><td class="num">' + fmtN(paid) + '</td><td></td></tr></tbody></table>'
     + '<table style="margin-top:10px"><colgroup><col style="width:22%"><col style="width:20%"><col style="width:20%"><col style="width:20%"><col style="width:18%"></colgroup><thead><tr><th>' + esc(L.bill) + '</th><th class="num">' + esc(L.latefee) + '</th><th class="num">' + esc(L.paid) + '</th><th class="num">' + esc(L.rem) + '</th><th>' + esc(L.status) + '</th></tr></thead>'
-    + '<tbody><tr><td class="num">' + fmtN(b.amt) + '</td><td class="num">' + fmtN(Math.max(0, effAmt(b)-b.amt)) + '</td><td class="num">' + fmtN(paid) + '</td><td class="num">' + fmtN(rem) + '</td><td>' + esc(L[st]) + '</td></tr></tbody></table>'
+    + '<tbody><tr><td class="num">' + fmtN(b.amt + extraAmt(b)) + '</td><td class="num">' + fmtN(Math.max(0, baseEffAmt(b)-b.amt)) + '</td><td class="num">' + fmtN(paid) + '</td><td class="num">' + fmtN(rem) + '</td><td>' + esc(L[st]) + '</td></tr></tbody></table>'
     + '<p style="margin-top:12px"><b>' + esc(L.words) + ':</b> Rupees ' + amountWords(paid) + ' Only</p>'
     + receiptSigBlock(lang, b) + docFoot(L.receipt);
   return '<div style="color:#000">' + h + '</div>';
@@ -3949,8 +3959,9 @@ function farmerBillHtml(b){
   var consVal = b.cons || autoConsumerNo(b.khata);
   var areaVal = b.kanal + " Kanal, " + b.marla + " Marla";
   var seasonVal = SEASONS[b.season_id] ? SEASONS[b.season_id].label : b.season;
-  var fullDue = b.payable_due != null ? b.payable_due : b.amt;
-  var fullAfter = b.payable_late != null ? b.payable_late : b.amt;
+  var extra = extraAmt(b);
+  var fullDue = (b.payable_due != null ? b.payable_due : b.amt) + extra;
+  var fullAfter = (b.payable_late != null ? b.payable_late : b.amt) + extra;
   /* Unpaid/partial: baqaya rakam. Paid: asal rakam + PAID stamp (0 wali
      lines nahi, user 16 Dec 2026). Amounts sirf 3 lines. */
   var within = rem > 0 ? Math.max(0, fullDue - paid) : fullDue;
@@ -3969,10 +3980,10 @@ function farmerBillHtml(b){
         + '<tr><td style="border:1px solid #888;padding:3.5px 9px">Total Area</td>'
         + '<td style="border:1px solid #888;padding:3.5px 9px">' + esc(areaVal) + '</td>'
         + '<td style="border:1px solid #888;padding:3.5px 9px">—</td>'
-        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:800">' + fmtN(b.amt) + '</td></tr>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:800">' + fmtN(b.amt + extra) + '</td></tr>'
         + '<tr style="background:#f3f3f3"><td style="border:1px solid #888;padding:3.5px 9px;font-weight:900">Total</td>'
         + '<td style="border:1px solid #888"></td><td style="border:1px solid #888"></td>'
-        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:900">' + fmtN(b.amt) + '</td></tr>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:900">' + fmtN(b.amt + extra) + '</td></tr>'
         + '</tbody></table>';
     }
     h += billAmountsHtml(b, within, lateFee, after);
