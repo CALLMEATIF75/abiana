@@ -1,6 +1,6 @@
 /* Abiana Manager — service worker (offline-capable; document is network-first
    so baked-data fixes reach the phone on the next open, assets cache-first) */
-var CACHE = 'abiana-manager-v36.19';
+var CACHE = 'abiana-manager-v36.20';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -64,4 +64,4 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-/* v36.19 print fit + Khata Number maloomat mein sab se pehle (19 Dec 2026) */
+/* v36.20 print fit + Khata Number maloomat mein sab se pehle (19 Dec 2026) */

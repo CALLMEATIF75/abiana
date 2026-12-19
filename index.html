@@ -299,17 +299,18 @@ nav button.on .ic{filter:none}
   html,body{padding:0;background:#fff;height:auto !important;overflow:visible !important}
   header,main,nav,.overlay,#lockScreen,.fab,#toast{display:none !important}
   #printArea{display:block !important;position:static !important;visibility:visible !important}
-  @page{size:A4 portrait;margin:8mm}
+  @page{size:A4 portrait;margin:5mm}
   /* Bill aik hi A4 page par fit (user 19 Dec 2026: print 2 pages par ja
      raha tha, doosra page khaali). Dono copies ki kul height page se zyada
      thi, is liye bill ke sizes thore compact kar diye hain taake poori
      chaudai ke sath height A4/Letter dono par aik page mein fit ho. */
   #printArea .abpage{break-inside:avoid;page-break-inside:avoid}
-  /* v36.19: bill poori A4 height bhare, neechay khaali jagah na ho
+  /* v36.20: bill poori A4 height bhare, neechay khaali jagah na ho
      (user 19 Dec 2026). Sirf date line doosray page par ja rahi thi,
      is liye bill bara karke dono copies page mein phaila di hain,
      phir bhi A4/Letter dono par aik hi page. */
-  #printArea .billdoc-full{min-height:232mm;display:flex;flex-direction:column;justify-content:space-between;zoom:1.16}
+  #printArea *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  #printArea .billdoc-full{min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;zoom:1.04}
   thead{display:table-header-group}
   tr{break-inside:avoid}
 }
@@ -717,7 +718,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.19";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.20";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3801,15 +3802,16 @@ function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
     + codes + '</div>';
 }
 function psidStripHtml(psidVal, khata){
-  return '<div style="background:' + BILL_BAND + ';display:flex;justify-content:space-between;align-items:center;padding:4px 12px;margin:6px 0">'
+  return '<div style="background:' + BILL_BAND + ';border:1.5px solid ' + BILL_GREEN + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;justify-content:space-between;align-items:center;padding:4px 12px;margin:6px 0">'
     + '<span style="font-size:18px;font-weight:900;letter-spacing:.5px">PSID#&nbsp; ' + esc(psidVal) + '</span>'
     + '</div>';
 }
 function billInfoHtml(b, consVal, seasonVal){
   function fld(lab, val){
     var big = lab === "Khata Number";
+    var fs = big ? '19px' : (String(val).length > 24 ? '11.5px' : '13.5px');
     return '<div style="margin-bottom:4px"><div style="font-size:10px;color:#555">' + lab + '</div>'
-      + '<div style="font-size:' + (big ? '19px' : '13.5px') + ';font-weight:900;line-height:1.15'
+      + '<div style="font-size:' + fs + ';font-weight:900;line-height:1.15'
       + (big ? ';color:' + BILL_GREEN : '') + '">' + esc(val) + '</div></div>';
   }
   return '<div style="display:flex;gap:16px">'
@@ -3827,7 +3829,7 @@ function billAmountsHtml(b, within, lateFee, after){
       + '<span style="font-size:15.5px;font-weight:900">Rs ' + fmtN(val) + '</span></div>';
   }
   var ld = longDate(lastDateOf(b));
-  return (ld ? '<div style="background:' + BILL_MAROON + ';color:#fff;text-align:center;font-size:16.5px;font-weight:900;padding:5px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
+  return (ld ? '<div style="background:#fdecea;border:2px solid ' + BILL_MAROON + ';color:' + BILL_MAROON + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-size:17px;font-weight:900;padding:5px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
     + row("Amount Within Due Date", within, true, "")
     + row("Late Fee (Jurmana)", lateFee, false, "")
     + row("Amount After Due Date", after, true, "#fbe9e7");
@@ -3891,7 +3893,7 @@ function farmerBillHtml(b){
     var h = billHeaderHtml(label, seasonVal, psidVal, hasPsid)
       + psidStripHtml(psidVal, b.khata)
       + billInfoHtml(b, consVal, seasonVal);
-    if(isUpper){
+    {
       h += '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;font-size:12.5px"><thead><tr>'
         + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Authorized Use</th>'
         + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Area</th>'
