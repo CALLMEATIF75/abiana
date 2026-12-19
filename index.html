@@ -305,6 +305,11 @@ nav button.on .ic{filter:none}
      thi, is liye bill ke sizes thore compact kar diye hain taake poori
      chaudai ke sath height A4/Letter dono par aik page mein fit ho. */
   #printArea .abpage{break-inside:avoid;page-break-inside:avoid}
+  /* v36.19: bill poori A4 height bhare, neechay khaali jagah na ho
+     (user 19 Dec 2026). Sirf date line doosray page par ja rahi thi,
+     is liye bill bara karke dono copies page mein phaila di hain,
+     phir bhi A4/Letter dono par aik hi page. */
+  #printArea .billdoc-full{min-height:232mm;display:flex;flex-direction:column;justify-content:space-between;zoom:1.16}
   thead{display:table-header-group}
   tr{break-inside:avoid}
 }
@@ -712,7 +717,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.18";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.19";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3929,7 +3934,7 @@ function farmerBillHtml(b){
     return '<div>' + h + '</div>';
   }
   /* Paid bill: sirf customer copy. Unpaid/partial: Numberdar copy neeche. */
-  return '<div class="billdoc" style="color:#000;padding:2px;font-size:13px">'
+  return '<div class="billdoc' + (rem > 0 ? ' billdoc-full' : '') + '" style="color:#000;padding:2px;font-size:13px">'
     + copyHtml("Customer Copy", true)
     + (rem <= 0 ? ""
       : '<div style="border-top:2px dashed #000;margin:9px 0 7px;padding-top:4px;text-align:center;font-size:12px;color:#444">✂&nbsp; Cut here — Numberdar copy below / Customer copy above</div>'
