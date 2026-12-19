@@ -1,6 +1,6 @@
 /* Abiana Manager — service worker (offline-capable; document is network-first
    so baked-data fixes reach the phone on the next open, assets cache-first) */
-var CACHE = 'abiana-manager-v36.21';
+var CACHE = 'abiana-manager-v36.22';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -65,3 +65,5 @@ self.addEventListener('fetch', function (e) {
 });
 
 /* v36.21 Chak 131/1-L alag gaon section, Muhammad Riaz 134 bills (19 Dec 2026) */
+
+/* v36.22 Chak 131 naam Khan extra hata, late fee official ceil (19 Dec 2026) */
