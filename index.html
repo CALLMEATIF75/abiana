@@ -732,7 +732,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.29";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.30";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3911,13 +3911,13 @@ function barcodeSvg(text, h){
   return '<svg width="168" height="'+h+'" viewBox="0 0 '+units+' '+h+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="'+units+'" height="'+h+'" fill="#fff"/>'+rects+'</svg>';
 }
 var BILL_GREEN = "#1e6b34", BILL_BAND = "#dcead2", BILL_MAROON = "#7a1f1f";
-function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
+function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid, hidePsidText){
   var codes = hasPsid
     ? '<div style="display:flex;gap:14px;align-items:flex-start">'
       + '<div style="text-align:center">' + barcodeSvg(psidVal, 38)
-      + '<div style="font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px">' + esc(psidVal) + '</div></div>'
+      + (hidePsidText ? '' : '<div style="font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px">' + esc(psidVal) + '</div>') + '</div>'
       + '<div style="text-align:center">' + qrSvg(psidVal, 52)
-      + '<div style="font-size:9px;font-weight:800;letter-spacing:1px">SCAN PSID</div></div></div>'
+      + (hidePsidText ? '' : '<div style="font-size:9px;font-weight:800;letter-spacing:1px">SCAN PSID</div>') + '</div></div>'
     : '<div style="font-size:13px;font-weight:800;color:' + BILL_GREEN + '">Manual Collection</div>';
   return '<div style="border-top:4px solid ' + BILL_GREEN + ';padding-top:5px;display:flex;justify-content:space-between;align-items:center;gap:12px">'
     + '<div style="display:flex;align-items:center;gap:14px">'
@@ -3934,8 +3934,9 @@ function psidStripHtml(psidVal, khata, stripLabel){
 }
 /* Chak 130 (user 19 Dec 2026, AC orders): sabz patti mein PSID ki jagah
    Consumer ID (label bhi Consumer ID) taake payment Numberdar ko hi ho.
-   Barcode/QR mein asal PSID hi rehta hai (user ki wazahat). Chak 131
-   bilkul waisa hi: patti mein PSID. Asal PSID data/search mein mehfooz. */
+   Barcode/QR mein asal PSID hi rehta hai (user ki wazahat), lekin bill par
+   PSID ka likha hua number aur SCAN PSID nahi ata. Chak 131 bilkul waisa
+   hi: patti aur barcode ke neechay PSID. Asal PSID data/search mein mehfooz. */
 function billStrip(b, psidVal, consVal){
   return billVillage(b) === "chak130"
     ? psidStripHtml(consVal, b.khata, "Consumer ID")
@@ -3981,7 +3982,7 @@ function receiptHtml(b, lang){
   pays.forEach(function(p, i){
     rows += '<tr><td>' + (i+1) + '</td><td>' + esc(ddmmyyyy(p.date)) + '</td><td class="num">' + fmtN(p.amount) + '</td><td>' + esc(p.note||"") + '</td></tr>';
   });
-  var h = billHeaderHtml(L.receipt, seasonVal, psidVal, hasPsid)
+  var h = billHeaderHtml(L.receipt, seasonVal, psidVal, hasPsid, billVillage(b) === "chak130")
     + billStrip(b, psidVal, consVal)
     + billInfoHtml(b, consVal, seasonVal)
     + '<div style="font-size:13.5px;margin-bottom:10px"><span style="color:#555">Area:</span> <b>' + b.kanal + ' Kanal, ' + b.marla + ' Marla</b>'
@@ -4026,7 +4027,7 @@ function farmerBillHtml(b){
   var after = rem > 0 ? Math.max(0, fullAfter - paid) : fullAfter;
   var lateFee = Math.max(0, after - within);
   function copyHtml(label, isUpper){
-    var h = billHeaderHtml(label, seasonVal, psidVal, hasPsid)
+    var h = billHeaderHtml(label, seasonVal, psidVal, hasPsid, billVillage(b) === "chak130")
       + billStrip(b, psidVal, consVal)
       + billInfoHtml(b, consVal, seasonVal);
     {
