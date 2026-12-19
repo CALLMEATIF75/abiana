@@ -733,7 +733,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.27";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.28";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3929,10 +3929,19 @@ function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
     + '<div style="font-size:12.5px;font-weight:800;color:' + BILL_GREEN + ';margin-top:1px">' + esc(copyLabel) + ' &nbsp;•&nbsp; ' + esc(seasonVal) + '</div></div></div>'
     + codes + '</div>';
 }
-function psidStripHtml(psidVal, khata){
+function psidStripHtml(psidVal, khata, stripLabel){
   return '<div style="background:' + BILL_BAND + ';border:1.5px solid ' + BILL_GREEN + ';-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;justify-content:space-between;align-items:center;padding:4px 12px;margin:6px 0">'
-    + '<span style="font-size:18px;font-weight:900;letter-spacing:.5px">PSID#&nbsp; ' + esc(psidVal) + '</span>'
+    + '<span style="font-size:18px;font-weight:900;letter-spacing:.5px">' + esc(stripLabel || "PSID") + '#&nbsp; ' + esc(psidVal) + '</span>'
     + '</div>';
+}
+/* Chak 130 (user 19 Dec 2026, AC orders): sabz patti mein PSID ki jagah
+   Consumer ID (label bhi Consumer ID) taake payment Numberdar ko hi ho.
+   Barcode/QR mein asal PSID hi rehta hai (user ki wazahat). Chak 131
+   bilkul waisa hi: patti mein PSID. Asal PSID data/search mein mehfooz. */
+function billStrip(b, psidVal, consVal){
+  return billVillage(b) === "chak130"
+    ? psidStripHtml(consVal, b.khata, "Consumer ID")
+    : psidStripHtml(psidVal, b.khata, "PSID");
 }
 function billInfoHtml(b, consVal, seasonVal){
   function fld(lab, val){
@@ -3944,7 +3953,7 @@ function billInfoHtml(b, consVal, seasonVal){
   }
   return '<div style="display:flex;gap:16px">'
     + '<div style="flex:1.15">' + fld("Khata Number", b.khata) + fld("Name", b.name) + fld("Father Name", b.father || "—") + '</div>'
-    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("Consumer ID", consVal) + fld("Village", metaForBill(b).label) + fld("Tehsil", "Khanpur") + '</div>'
+    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + (billVillage(b) === "chak130" ? fld("Outlet No.", metaForBill(b).outlet || OUTLET_NO) : fld("Consumer ID", consVal)) + fld("Village", metaForBill(b).label) + fld("Tehsil", "Khanpur") + '</div>'
     + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("Canal Zone", "Bahawalpur") + fld("Canal Circle", "Rahimyar Khan") + fld("Canal Division", "Khanpur") + '</div>'
     + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("District", "Rahim Yar Khan") + fld("Crop Season", seasonVal) + fld("Village Numberdar", metaForBill(b).numberdar) + '</div>'
     + '</div>';
@@ -3975,7 +3984,7 @@ function receiptHtml(b, lang){
     rows += '<tr><td>' + (i+1) + '</td><td>' + esc(ddmmyyyy(p.date)) + '</td><td class="num">' + fmtN(p.amount) + '</td><td>' + esc(p.note||"") + '</td></tr>';
   });
   var h = billHeaderHtml(L.receipt, seasonVal, psidVal, hasPsid)
-    + psidStripHtml(psidVal, b.khata)
+    + billStrip(b, psidVal, consVal)
     + billInfoHtml(b, consVal, seasonVal)
     + '<div style="font-size:13.5px;margin-bottom:10px"><span style="color:#555">Area:</span> <b>' + b.kanal + ' Kanal, ' + b.marla + ' Marla</b>'
     + (lastDateOf(b) ? ' &nbsp;•&nbsp; <span style="color:#555">' + esc(L.lastdate) + ':</span> <b>' + esc(longDate(lastDateOf(b))) + '</b>' : '')
@@ -4020,7 +4029,7 @@ function farmerBillHtml(b){
   var lateFee = Math.max(0, after - within);
   function copyHtml(label, isUpper){
     var h = billHeaderHtml(label, seasonVal, psidVal, hasPsid)
-      + psidStripHtml(psidVal, b.khata)
+      + billStrip(b, psidVal, consVal)
       + billInfoHtml(b, consVal, seasonVal);
     {
       h += '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;font-size:12.5px"><thead><tr>'
