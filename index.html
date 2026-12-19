@@ -3798,21 +3798,21 @@ function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
 function psidStripHtml(psidVal, khata){
   return '<div style="background:' + BILL_BAND + ';display:flex;justify-content:space-between;align-items:center;padding:4px 12px;margin:6px 0">'
     + '<span style="font-size:18px;font-weight:900;letter-spacing:.5px">PSID#&nbsp; ' + esc(psidVal) + '</span>'
-    + '<span style="font-size:23px;font-weight:900;color:' + BILL_GREEN + '">Khata No. ' + esc(khata) + '</span></div>';
+    + '</div>';
 }
 function billInfoHtml(b, consVal, seasonVal){
   function fld(lab, val){
+    var big = lab === "Khata Number";
     return '<div style="margin-bottom:4px"><div style="font-size:10px;color:#555">' + lab + '</div>'
-      + '<div style="font-size:13.5px;font-weight:800;line-height:1.15">' + esc(val) + '</div></div>';
+      + '<div style="font-size:' + (big ? '19px' : '13.5px') + ';font-weight:900;line-height:1.15'
+      + (big ? ';color:' + BILL_GREEN : '') + '">' + esc(val) + '</div></div>';
   }
-  return '<div style="display:flex;gap:18px">'
-    + '<div style="flex:1">' + fld("Name", b.name) + fld("Father Name", b.father || "—") + fld("Consumer ID", consVal) + '</div>'
-    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:16px">' + fld("Village", "Chak No. 130/1-L") + fld("Tehsil", "Khanpur") + fld("District", "Rahim Yar Khan") + '</div>'
-    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:16px">' + fld("Canal Zone", "Bahawalpur") + fld("Canal Circle", "Rahimyar Khan") + fld("Canal Division", "Khanpur") + '</div>'
-    + '</div>'
-    + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin:1px 0 6px">'
-    + '<span><span style="color:#555">Crop Season:</span> <b>' + esc(seasonVal) + '</b></span>'
-    + '<span><span style="color:#555">Village Numberdar:</span> <b>Muhammad Atif</b></span></div>';
+  return '<div style="display:flex;gap:16px">'
+    + '<div style="flex:1.15">' + fld("Khata Number", b.khata) + fld("Name", b.name) + fld("Father Name", b.father || "—") + '</div>'
+    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("Consumer ID", consVal) + fld("Village", "Chak No. 130/1-L") + fld("Tehsil", "Khanpur") + '</div>'
+    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("Canal Zone", "Bahawalpur") + fld("Canal Circle", "Rahimyar Khan") + fld("Canal Division", "Khanpur") + '</div>'
+    + '<div style="flex:1;border-left:1px solid #ccc;padding-left:14px">' + fld("District", "Rahim Yar Khan") + fld("Crop Season", seasonVal) + fld("Village Numberdar", "Muhammad Atif") + '</div>'
+    + '</div>';
 }
 function billAmountsHtml(b, within, lateFee, after){
   function row(lab, val, bold, band){

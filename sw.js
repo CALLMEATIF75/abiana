@@ -63,3 +63,5 @@ self.addEventListener('fetch', function (e) {
     })
   );
 });
+
+/* v36.18 print fit + Khata Number maloomat mein sab se pehle (19 Dec 2026) */
