@@ -733,7 +733,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.26";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.27";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -764,6 +764,15 @@ var VILLAGES = {
   chak131: { id:"chak131", label:"Chak No. 131/1-L", short:"Chak 131/1-L", urLabel:"چک نمبر 131/1-L", numberdar:"Muhammad Riaz", urNumberdar:"محمد ریاض", outlet:"12952" }
 };
 var SEASON_ORDER = ["kharif2024","rabi2025","kharif2025","rabi2026","kharif2026"];
+/* Season sections sirf 3 (user, 19 Dec 2026): Kharif 2024 aur Rabi 2025 ke
+   puranay bills alag section mein nahi, Kharif 2025 walay section mein
+   show hote hain, sath Urdu mein likha hota hai ye kis season ka bill hai. */
+var DISPLAY_SEASON_ORDER = ["kharif2025","rabi2026","kharif2026"];
+function oldSeasonNote(sid){
+  if(sid==="kharif2024") return "یہ خریف 2024 کا بل ہے";
+  if(sid==="rabi2025") return "یہ ربیع 2025 کا بل ہے";
+  return "";
+}
 
 /* Crop names for the seasons (user, 17 Nov 2026): the Patwari Report names
    each season by its crop + year instead of a bare count — Kharif is the
@@ -971,7 +980,7 @@ var WRONG_BILLS = {
 function isWrongBill(b){ var w = WRONG_BILLS[b.season_id]; return !!w && w.indexOf(b.khata) !== -1; }
 
 function allBills(){ if(currentVillage === "chak131") return BILLS131.slice(); return BILLS.concat(customBills).filter(function(b){ return !isWrongBill(b); }); }
-function billsFor(season){ var a = allBills(); if(season && season!=="all") a = a.filter(function(b){ return b.season_id===season; }); else a = a.filter(function(b){ return seasonStarted(b.season_id); }); return a.slice().sort(function(x,y){ return x.khata - y.khata; }); }
+function billsFor(season){ var a = allBills(); if(season && season!=="all") a = a.filter(function(b){ return b.season_id===season || (season==="kharif2025" && currentVillage==="chak130" && (b.season_id==="kharif2024" || b.season_id==="rabi2025")); }); else a = a.filter(function(b){ return seasonStarted(b.season_id); }); return a.slice().sort(function(x,y){ return x.khata - y.khata; }); }
 function findBill(seasonId, khata){ var a = allBills(); for(var i=0;i<a.length;i++){ if(a[i].season_id===seasonId && a[i].khata===khata) return a[i]; } return null; }
 /* pkey-aware lookup (v28, 14 Nov 2026 — Bug 1 fix): a khata can hold TWO
    bills in one season (the original + a seeded baqaya bill, e.g. Rabi 2026
@@ -1387,7 +1396,7 @@ for(var nb=0; nb<navBtns.length; nb++){ (function(btn){ btn.addEventListener("cl
    season label. Called at boot before setSeason() so the selects have their
    options when the season is applied. */
 function seasonOptionsHTML(order, labelMode){
-  var list = currentVillage === "chak131" ? ["kharif2026_131"] : SEASON_ORDER.slice();
+  var list = currentVillage === "chak131" ? ["kharif2026_131"] : DISPLAY_SEASON_ORDER.slice();
   if(order === "desc") list.reverse();
   return list.map(function(sid){
     var label = SEASONS[sid].label;
@@ -1404,6 +1413,7 @@ function buildSeasonOptions(){
   var as = $("abSeason"); if(as) as.innerHTML = seasonOptionsHTML("asc", "plain");
 }
 function setSeason(sid){
+  if(sid==="kharif2024" || sid==="rabi2025") sid = "kharif2025";
   if(currentVillage === "chak131") sid = "kharif2026_131";
   else if(!SEASONS[sid] || sid === "kharif2026_131") sid = "kharif2026";
   seasonFilter = sid;
@@ -1541,7 +1551,7 @@ function renderSeasonChart(){
      cards above show only the selected season). Stacked bar: collected
      green, outstanding indigo->amber. */
   var chart = "";
-  (currentVillage === "chak131" ? ["kharif2026_131"] : SEASON_ORDER.slice().reverse()).forEach(function(sid){
+  (currentVillage === "chak131" ? ["kharif2026_131"] : DISPLAY_SEASON_ORDER.slice().reverse()).forEach(function(sid){
     var s = seasonStats(sid);
     var cp = Math.round(Math.min(100, s.pct) * 10) / 10; /* 1 decimal: avoids 13.099999999999994% in the inline style */
     var rp = Math.round((100 - cp) * 10) / 10;
@@ -1615,6 +1625,7 @@ function farmerRow(b){
     + '<div class="info"><div class="nm">' + esc(b.name) + (b.seeded ? ' <span style="font-size:11px;color:#b3261e;font-weight:700">[Baqaya bill]</span>' : '') + '</div>'
     + (b.ur_name ? '<div class="urnm urdu" lang="ur">' + esc(b.ur_name) + '</div>' : '')
     + '<div class="fa">s/o ' + esc(b.father||"") + ' · ' + areaStr(b) + '<span class="seasonchip">' + esc(SEASONS[b.season_id].label) + '</span></div>'
+    + (oldSeasonNote(b.season_id) ? '<div class="urdu" lang="ur" dir="rtl" style="color:#b3261e;font-weight:700;font-size:15px;text-align:right">' + esc(oldSeasonNote(b.season_id)) + '</div>' : '')
     + '<div class="amts"><span>Bill <b>' + fmt(effAmt(b)) + '</b></span><span>Paid <b style="color:var(--em2)">' + fmt(paid) + '</b></span>' + (rem>0 ? '<span>Remaining <b style="color:var(--red)">' + fmt(rem) + '</b></span>' : '') + '</div>' + '<div class="frow-bar"><div style="width:' + frac + '%"></div></div></div>'
     + '<span class="pill ' + st + '">' + st + '</span></div>';
 }
@@ -2482,7 +2493,7 @@ function printReport(){
   bs.forEach(function(b, i){
     var paid = paidCapped(b), rem = remaining(b), st = statusOf(b);
     tB+=effAmt(b); tP+=paid; tR+=rem;
-    var base = '<tr><td>' + (i+1) + '</td><td>' + b.khata + '</td><td>' + nameCell(b, lang, false) + '</td><td>' + nameCell(b, lang, true) + '</td><td>' + areaStr(b) + '</td>'
+    var base = '<tr><td>' + (i+1) + '</td><td>' + b.khata + '</td><td>' + nameCell(b, lang, false) + (oldSeasonNote(b.season_id) ? '<br><span class="urdu" dir="rtl" style="color:#b3261e;font-weight:700">' + esc(oldSeasonNote(b.season_id)) + '</span>' : '') + '</td><td>' + nameCell(b, lang, true) + '</td><td>' + areaStr(b) + '</td>'
       + '<td class="num">' + fmtN(effAmt(b)) + '</td>';
     if(listType==="paid") rowsHtml += base + '<td class="num">' + fmtN(paid) + '</td></tr>';
     else if(listType==="unpaid") rowsHtml += base + '<td class="num">' + fmtN(rem) + '</td></tr>';
@@ -2606,10 +2617,14 @@ function printChowkidar(){
     var ctc = getContact(g.khata);
     if(ctc.owner) nOwner++;
     if(ctc.tkName || ctc.thekedar) nThek++;
-    gKh25 += is131 ? (g.per.kharif2026_131 || 0) : g.per.kharif2025; gRb26 += g.per.rabi2026; gKh26 += g.per.kharif2026; gTot += g.tot;
+    var kh25Col = is131 ? (g.per.kharif2026_131 || 0) : (g.per.kharif2025 + g.per.kharif2024 + g.per.rabi2025);
+    gKh25 += kh25Col; gRb26 += g.per.rabi2026; gKh26 += g.per.kharif2026; gTot += g.tot;
+    var oldNote = "";
+    if(!is131 && g.per.kharif2024) oldNote += '<br><span class="urdu" dir="rtl" style="font-size:13.5px;color:#b3261e;font-weight:700">اس میں خریف 2024 کا بل شامل ہے: ' + fmtN(g.per.kharif2024) + '</span>';
+    if(!is131 && g.per.rabi2025) oldNote += '<br><span class="urdu" dir="rtl" style="font-size:13.5px;color:#b3261e;font-weight:700">اس میں ربیع 2025 کا بل شامل ہے: ' + fmtN(g.per.rabi2025) + '</span>';
     var nb = g.rep;
     rowsHtml += '<tr><td>' + n + '</td><td>' + g.khata + '</td><td>' + chowFarmerCell(nb, lang) + '</td><td>' + chowFatherCell(nb, lang) + '</td>'
-      + '<td class="num">' + ((is131 ? g.per.kharif2026_131 : g.per.kharif2025) ? fmtN(is131 ? g.per.kharif2026_131 : g.per.kharif2025) : '—') + '</td>'
+      + '<td class="num">' + (kh25Col ? fmtN(kh25Col) + oldNote : '—') + '</td>'
       + (is131 ? '' : '<td class="num">' + (g.per.rabi2026 ? fmtN(g.per.rabi2026) : '—') + '</td>')
       + (showKh26 ? '<td class="num">' + (g.per.kharif2026 ? fmtN(g.per.kharif2026) : '—') + '</td>' : '')
       + '<td class="num bold">' + fmtN(g.tot) + (g.nSeasons > 2 ? chowCountNote(g.nSeasons, lang) : '') + '</td>'
@@ -2623,8 +2638,8 @@ function printChowkidar(){
     ? '<div class="cornerlabel"><span class="urdu" dir="rtl">نقل برائے چوکیدار</span> — COPY FOR CHOWKIDAR</div>'
     : '<div class="cornerlabel">COPY FOR CHOWKIDAR</div>';
   var seasonsLine = is131 ? "Kharif 2026" : showKh26 ? "Kharif 2025 + Rabi 2026 + Kharif 2026" : "Kharif 2025 + Rabi 2026";
-  var noteEn = is131 ? '' : '<div style="font-size:11px;margin-top:8px">Note: Totals include Kharif 2024 and Rabi 2025 dues where applicable.</div>';
-  var noteUr = is131 ? '' : '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: کل بقایا میں جہاں لاگو ہو، خریف 2024 اور ربیع 2025 کا بقایا بھی شامل ہے۔</div>';
+  var noteEn = is131 ? '' : '<div style="font-size:11px;margin-top:8px">Note: Kharif 2024 and Rabi 2025 old bills are included in the Kharif 2025 column, with an Urdu note against each such farmer. Grand total baqaya: Rs ' + fmtN(gTot) + ' (' + n + ' farmers).</div>';
+  var noteUr = is131 ? '' : '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: خریف 2024 اور ربیع 2025 کے پرانے بل خریف 2025 والے خانے میں شامل ہیں، ہر ایسے کسان کے ساتھ اردو میں لکھا ہے۔ کل بقایا: ' + fmtN(gTot) + ' روپے (' + n + ' کسان)۔</div>';
   var contactNoteEn = '<div style="font-size:11px;margin-top:8px">Contact numbers shown are exactly as saved in the app (Owner: ' + nOwner + ' of ' + n + ', Thekedar: ' + nThek + ' of ' + n + '). Empty boxes are for writing the number by hand after printing.</div>';
   var contactNoteUr = '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نمبر وہی لکھے ہیں جو ایپ میں درج ہیں۔ خالی خانے میں پرنٹ کے بعد ہاتھ سے نمبر لکھا جا سکتا ہے۔</div>';
   var footnote = (lang==="ur" ? noteUr + contactNoteUr : lang==="bi" ? noteUr + noteEn + contactNoteUr + contactNoteEn : noteEn + contactNoteEn);
@@ -4081,7 +4096,7 @@ function renderAbTabs(){
   var tabs = currentVillage === "chak131"
     ? [{ id:"kharif2026_131", label:"Kharif 2026 — Chak 131/1-L" }]
     : [{ id:"all", label:"All Seasons" }];
-  if(currentVillage !== "chak131") SEASON_ORDER.slice().reverse().forEach(function(sid){
+  if(currentVillage !== "chak131") DISPLAY_SEASON_ORDER.slice().reverse().forEach(function(sid){
     tabs.push({ id:sid, label:SEASONS[sid].label });
   });
   $("abTabs").innerHTML = tabs.map(function(t){
