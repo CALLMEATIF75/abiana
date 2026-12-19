@@ -732,7 +732,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.31";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.32";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -920,13 +920,15 @@ function baseEffAmt(b){
   if(ld && isPastDue(ld) && b.payable_late != null) return b.payable_late;
   return b.amt;
 }
-/* Chak 130 + Chak 131 (Numberdar, 19 Dec 2026): Rs 15 added inside the
-   bill amounts themselves — due and late both — with no separate line and
-   no mention on the bill. Bills already paid in full are untouched so they
-   never reopen as baqaya. Late fee still applies on the official amount
-   only (payable_late is unchanged in the data). */
+/* Chak 130 Rs 23 / Chak 131 Rs 15 (Numberdar, 19 Dec 2026): added inside
+   the bill amounts themselves — due and late both — with no separate line
+   and no mention on the bill. Chak 130 total is Rs 23 per bill (printing
+   cost); Chak 131 stays Rs 15. Bills already paid in full are untouched so
+   they never reopen as baqaya. Late fee still applies on the official
+   amount only (payable_late is unchanged in the data). */
 function extraAmt(b){
-  return paidRaw(b) < baseEffAmt(b) ? 15 : 0;
+  if(paidRaw(b) >= baseEffAmt(b)) return 0;
+  return billVillage(b) === "chak131" ? 15 : 23;
 }
 function effAmt(b){ return baseEffAmt(b) + extraAmt(b); }
 

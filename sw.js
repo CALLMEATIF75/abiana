@@ -1,6 +1,6 @@
 /* Abiana Manager — service worker (offline-capable; document is network-first
    so baked-data fixes reach the phone on the next open, assets cache-first) */
-var CACHE = 'abiana-manager-v36.31';
+var CACHE = 'abiana-manager-v36.32';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -74,4 +74,4 @@ self.addEventListener('fetch', function (e) {
 
 /* v36.27 puranay Kh24/Rb25 bills Kharif 2025 section mein Urdu note ke sath (19 Dec 2026) */
 
-/* v36.31 PSID patti wapas dono gaon, Chak 131 mein bhi Rs 15 due+late (19 Dec 2026) */
+/* v36.32 Chak 130 Rs 23, Chak 131 Rs 15 due+late (19 Dec 2026) */
