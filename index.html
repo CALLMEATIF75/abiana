@@ -299,7 +299,12 @@ nav button.on .ic{filter:none}
   html,body{padding:0;background:#fff;height:auto !important;overflow:visible !important}
   header,main,nav,.overlay,#lockScreen,.fab,#toast{display:none !important}
   #printArea{display:block !important;position:static !important;visibility:visible !important}
-  @page{size:A4 portrait;margin:10mm}
+  @page{size:A4 portrait;margin:8mm}
+  /* Bill aik hi A4 page par fit (user 19 Dec 2026: print 2 pages par ja
+     raha tha, doosra page khaali). Dono copies ki kul height page se zyada
+     thi, is liye bill ke sizes thore compact kar diye hain taake poori
+     chaudai ke sath height A4/Letter dono par aik page mein fit ho. */
+  #printArea .abpage{break-inside:avoid;page-break-inside:avoid}
   thead{display:table-header-group}
   tr{break-inside:avoid}
 }
@@ -707,7 +712,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.17";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.18";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3777,47 +3782,47 @@ var BILL_GREEN = "#1e6b34", BILL_BAND = "#dcead2", BILL_MAROON = "#7a1f1f";
 function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
   var codes = hasPsid
     ? '<div style="display:flex;gap:14px;align-items:flex-start">'
-      + '<div style="text-align:center">' + barcodeSvg(psidVal, 46)
+      + '<div style="text-align:center">' + barcodeSvg(psidVal, 38)
       + '<div style="font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px">' + esc(psidVal) + '</div></div>'
-      + '<div style="text-align:center">' + qrSvg(psidVal, 62)
+      + '<div style="text-align:center">' + qrSvg(psidVal, 52)
       + '<div style="font-size:9px;font-weight:800;letter-spacing:1px">SCAN PSID</div></div></div>'
     : '<div style="font-size:13px;font-weight:800;color:' + BILL_GREEN + '">Manual Collection</div>';
-  return '<div style="border-top:4px solid ' + BILL_GREEN + ';padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:12px">'
+  return '<div style="border-top:4px solid ' + BILL_GREEN + ';padding-top:5px;display:flex;justify-content:space-between;align-items:center;gap:12px">'
     + '<div style="display:flex;align-items:center;gap:14px">'
-    + '<img src="' + PUNJAB_LOGO + '" style="height:78px;display:block" alt="">'
-    + '<div><div style="font-size:32px;font-weight:900;line-height:1.05">E-Bill Abiana</div>'
-    + '<div style="font-size:15px;margin-top:2px">Punjab Irrigation Department</div>'
-    + '<div style="font-size:14px;font-weight:800;color:' + BILL_GREEN + ';margin-top:2px">' + esc(copyLabel) + ' &nbsp;•&nbsp; ' + esc(seasonVal) + '</div></div></div>'
+    + '<img src="' + PUNJAB_LOGO + '" style="height:56px;display:block" alt="">'
+    + '<div><div style="font-size:26px;font-weight:900;line-height:1.05">E-Bill Abiana</div>'
+    + '<div style="font-size:13px;margin-top:1px">Punjab Irrigation Department</div>'
+    + '<div style="font-size:12.5px;font-weight:800;color:' + BILL_GREEN + ';margin-top:1px">' + esc(copyLabel) + ' &nbsp;•&nbsp; ' + esc(seasonVal) + '</div></div></div>'
     + codes + '</div>';
 }
 function psidStripHtml(psidVal, khata){
-  return '<div style="background:' + BILL_BAND + ';display:flex;justify-content:space-between;align-items:center;padding:6px 12px;margin:10px 0">'
-    + '<span style="font-size:21px;font-weight:900;letter-spacing:.5px">PSID#&nbsp; ' + esc(psidVal) + '</span>'
-    + '<span style="font-size:26px;font-weight:900;color:' + BILL_GREEN + '">Khata No. ' + esc(khata) + '</span></div>';
+  return '<div style="background:' + BILL_BAND + ';display:flex;justify-content:space-between;align-items:center;padding:4px 12px;margin:6px 0">'
+    + '<span style="font-size:18px;font-weight:900;letter-spacing:.5px">PSID#&nbsp; ' + esc(psidVal) + '</span>'
+    + '<span style="font-size:23px;font-weight:900;color:' + BILL_GREEN + '">Khata No. ' + esc(khata) + '</span></div>';
 }
 function billInfoHtml(b, consVal, seasonVal){
   function fld(lab, val){
-    return '<div style="margin-bottom:7px"><div style="font-size:10.5px;color:#555">' + lab + '</div>'
-      + '<div style="font-size:15px;font-weight:800;line-height:1.2">' + esc(val) + '</div></div>';
+    return '<div style="margin-bottom:4px"><div style="font-size:10px;color:#555">' + lab + '</div>'
+      + '<div style="font-size:13.5px;font-weight:800;line-height:1.15">' + esc(val) + '</div></div>';
   }
   return '<div style="display:flex;gap:18px">'
     + '<div style="flex:1">' + fld("Name", b.name) + fld("Father Name", b.father || "—") + fld("Consumer ID", consVal) + '</div>'
     + '<div style="flex:1;border-left:1px solid #ccc;padding-left:16px">' + fld("Village", "Chak No. 130/1-L") + fld("Tehsil", "Khanpur") + fld("District", "Rahim Yar Khan") + '</div>'
     + '<div style="flex:1;border-left:1px solid #ccc;padding-left:16px">' + fld("Canal Zone", "Bahawalpur") + fld("Canal Circle", "Rahimyar Khan") + fld("Canal Division", "Khanpur") + '</div>'
     + '</div>'
-    + '<div style="display:flex;justify-content:space-between;font-size:13.5px;margin:2px 0 10px">'
+    + '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin:1px 0 6px">'
     + '<span><span style="color:#555">Crop Season:</span> <b>' + esc(seasonVal) + '</b></span>'
     + '<span><span style="color:#555">Village Numberdar:</span> <b>Muhammad Atif</b></span></div>';
 }
 function billAmountsHtml(b, within, lateFee, after){
   function row(lab, val, bold, band){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border:1px solid #bbb;border-top:none'
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 12px;border:1px solid #bbb;border-top:none'
       + (band ? ';background:' + band : '') + '">'
-      + '<span style="font-size:16px;' + (bold ? 'font-weight:900' : '') + '">' + lab + '</span>'
-      + '<span style="font-size:17px;font-weight:900">Rs ' + fmtN(val) + '</span></div>';
+      + '<span style="font-size:14.5px;' + (bold ? 'font-weight:900' : '') + '">' + lab + '</span>'
+      + '<span style="font-size:15.5px;font-weight:900">Rs ' + fmtN(val) + '</span></div>';
   }
   var ld = longDate(lastDateOf(b));
-  return (ld ? '<div style="background:' + BILL_MAROON + ';color:#fff;text-align:center;font-size:19px;font-weight:900;padding:7px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
+  return (ld ? '<div style="background:' + BILL_MAROON + ';color:#fff;text-align:center;font-size:16.5px;font-weight:900;padding:5px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
     + row("Amount Within Due Date", within, true, "")
     + row("Late Fee (Jurmana)", lateFee, false, "")
     + row("Amount After Due Date", after, true, "#fbe9e7");
@@ -3882,23 +3887,23 @@ function farmerBillHtml(b){
       + psidStripHtml(psidVal, b.khata)
       + billInfoHtml(b, consVal, seasonVal);
     if(isUpper){
-      h += '<table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13.5px"><thead><tr>'
-        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:5px 9px">Authorized Use</th>'
-        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:5px 9px">Area</th>'
-        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:5px 9px">Rate (Rs.)</th>'
-        + '<th style="text-align:right;background:#1a1a1a;color:#fff;border:1px solid #888;padding:5px 9px">Amount Due (Rs.)</th></tr></thead><tbody>'
-        + '<tr><td style="border:1px solid #888;padding:5px 9px">Total Area</td>'
-        + '<td style="border:1px solid #888;padding:5px 9px">' + esc(areaVal) + '</td>'
-        + '<td style="border:1px solid #888;padding:5px 9px">—</td>'
-        + '<td style="border:1px solid #888;padding:5px 9px;text-align:right;font-weight:800">' + fmtN(b.amt) + '</td></tr>'
-        + '<tr style="background:#f3f3f3"><td style="border:1px solid #888;padding:5px 9px;font-weight:900">Total</td>'
+      h += '<table style="width:100%;border-collapse:collapse;margin-bottom:6px;font-size:12.5px"><thead><tr>'
+        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Authorized Use</th>'
+        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Area</th>'
+        + '<th style="text-align:left;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Rate (Rs.)</th>'
+        + '<th style="text-align:right;background:#1a1a1a;color:#fff;border:1px solid #888;padding:3.5px 9px">Amount Due (Rs.)</th></tr></thead><tbody>'
+        + '<tr><td style="border:1px solid #888;padding:3.5px 9px">Total Area</td>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px">' + esc(areaVal) + '</td>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px">—</td>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:800">' + fmtN(b.amt) + '</td></tr>'
+        + '<tr style="background:#f3f3f3"><td style="border:1px solid #888;padding:3.5px 9px;font-weight:900">Total</td>'
         + '<td style="border:1px solid #888"></td><td style="border:1px solid #888"></td>'
-        + '<td style="border:1px solid #888;padding:5px 9px;text-align:right;font-weight:900">' + fmtN(b.amt) + '</td></tr>'
+        + '<td style="border:1px solid #888;padding:3.5px 9px;text-align:right;font-weight:900">' + fmtN(b.amt) + '</td></tr>'
         + '</tbody></table>';
     }
     h += billAmountsHtml(b, within, lateFee, after);
     if(isUpper){
-      h += '<div style="font-size:13.5px;margin:10px 0 14px">Please deposit the payment to the Numberdar, Chak No. 130/1-L.</div>';
+      h += '<div style="font-size:12.5px;margin:7px 0 9px">Please deposit the payment to the Numberdar, Chak No. 130/1-L.</div>';
       if(rem <= 0){
         /* Paid bill: naam stamp left, gol PAID stamp center + paid date,
            signature right (user 16 Dec 2026). */
@@ -3912,22 +3917,22 @@ function farmerBillHtml(b){
         /* Unpaid/partial: Date left, Signature center, Stamp right khaali
            linein, khuli jagah (user 19 Dec 2026). Paid stamp nahi. */
         h += '<div style="display:flex;gap:34px;page-break-inside:avoid">'
-          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:34px">Date</div><div style="border-bottom:1px solid #888"></div></div>'
-          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:34px">Signature</div><div style="border-bottom:1px solid #888"></div></div>'
-          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:34px">Stamp</div><div style="border-bottom:1px solid #888"></div></div></div>';
+          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:20px">Date</div><div style="border-bottom:1px solid #888"></div></div>'
+          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:20px">Signature</div><div style="border-bottom:1px solid #888"></div></div>'
+          + '<div style="flex:1"><div style="font-size:14px;font-weight:900;margin-bottom:20px">Stamp</div><div style="border-bottom:1px solid #888"></div></div></div>';
       }
     } else {
-      h += '<div style="display:flex;gap:34px;margin-top:18px;page-break-inside:avoid">'
+      h += '<div style="display:flex;gap:34px;margin-top:12px;page-break-inside:avoid">'
         + '<div style="flex:1.4;font-size:15px;font-weight:900">Amount Received: <span style="display:inline-block;border-bottom:1px solid #888;width:55%">&nbsp;</span></div>'
         + '<div style="flex:1;font-size:15px;font-weight:900">Date: <span style="display:inline-block;border-bottom:1px solid #888;width:62%">&nbsp;</span></div></div>';
     }
     return '<div>' + h + '</div>';
   }
   /* Paid bill: sirf customer copy. Unpaid/partial: Numberdar copy neeche. */
-  return '<div style="color:#000;padding:2px;font-size:13px">'
+  return '<div class="billdoc" style="color:#000;padding:2px;font-size:13px">'
     + copyHtml("Customer Copy", true)
     + (rem <= 0 ? ""
-      : '<div style="border-top:2px dashed #000;margin:14px 0 12px;padding-top:5px;text-align:center;font-size:12px;color:#444">✂&nbsp; Cut here — Numberdar copy below / Customer copy above</div>'
+      : '<div style="border-top:2px dashed #000;margin:9px 0 7px;padding-top:4px;text-align:center;font-size:12px;color:#444">✂&nbsp; Cut here — Numberdar copy below / Customer copy above</div>'
         + copyHtml("Numberdar Copy", false))
     + '</div>';
 }
