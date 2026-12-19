@@ -358,7 +358,6 @@ nav button.on .ic{filter:none}
 #printArea table.chow td{padding:3px 4px;vertical-align:middle}
 #printArea table.chow td.ctn{text-align:center}
 #printArea table.chow .ctnum{font-size:11.5px;white-space:nowrap}
-#printArea .chowblank{display:block;min-height:27px;border:1.5px dashed #777;border-radius:3px;margin:1px 0;background:#fff}
 #printArea table.chow .urdu{font-size:14.5px;line-height:1.65}
 #printArea [dir="rtl"] table{direction:rtl}
 #printArea [dir="rtl"] th,#printArea [dir="rtl"] td{text-align:right}
@@ -733,7 +732,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.28";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.29";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2584,12 +2583,12 @@ function farmerTotals(onlySeason){
    print ke baad haath se likha ja sakay. Koi number khud se nahi banta. */
 function chowOwnerCell(c){
   if(c.owner) return '<span class="ctnum" dir="ltr">' + esc(fmtPhone(c.owner)) + '</span>';
-  return '<span class="chowblank">&nbsp;</span>';
+  return '&nbsp;'; /* khaali khana saaf, dashed box nahi (user, 19 Dec) */
 }
 function chowThekCell(c){
   var nm = c.tkName ? '<span class="urdu">' + esc(c.tkName) + '</span>' : '';
   if(c.thekedar) return nm + (nm ? '<br>' : '') + '<span class="ctnum" dir="ltr">' + esc(fmtPhone(c.thekedar)) + '</span>';
-  return nm + '<span class="chowblank">&nbsp;</span>';
+  return nm || '&nbsp;'; /* khaali khana saaf, dashed box nahi (user, 19 Dec) */
 }
 function chowContactLabel(kind, lang){
   if(kind==="owner"){
@@ -2619,15 +2618,14 @@ function printChowkidar(){
     if(ctc.tkName || ctc.thekedar) nThek++;
     var kh25Col = is131 ? (g.per.kharif2026_131 || 0) : (g.per.kharif2025 + g.per.kharif2024 + g.per.rabi2025);
     gKh25 += kh25Col; gRb26 += g.per.rabi2026; gKh26 += g.per.kharif2026; gTot += g.tot;
-    var oldNote = "";
-    if(!is131 && g.per.kharif2024) oldNote += '<br><span class="urdu" dir="rtl" style="font-size:13.5px;color:#b3261e;font-weight:700">اس میں خریف 2024 کا بل شامل ہے: ' + fmtN(g.per.kharif2024) + '</span>';
-    if(!is131 && g.per.rabi2025) oldNote += '<br><span class="urdu" dir="rtl" style="font-size:13.5px;color:#b3261e;font-weight:700">اس میں ربیع 2025 کا بل شامل ہے: ' + fmtN(g.per.rabi2025) + '</span>';
+    var oldNote = (!is131 && (g.per.kharif2024 || g.per.rabi2025))
+      ? '<br><span class="urdu" dir="rtl" style="font-size:12px;color:#b3261e;font-weight:700">بقایا 24/25</span>' : ""; /* user, 19 Dec: lambi tafseel nahi, sirf chhota note */
     var nb = g.rep;
     rowsHtml += '<tr><td>' + n + '</td><td>' + g.khata + '</td><td>' + chowFarmerCell(nb, lang) + '</td><td>' + chowFatherCell(nb, lang) + '</td>'
       + '<td class="num">' + (kh25Col ? fmtN(kh25Col) + oldNote : '—') + '</td>'
       + (is131 ? '' : '<td class="num">' + (g.per.rabi2026 ? fmtN(g.per.rabi2026) : '—') + '</td>')
       + (showKh26 ? '<td class="num">' + (g.per.kharif2026 ? fmtN(g.per.kharif2026) : '—') + '</td>' : '')
-      + '<td class="num bold">' + fmtN(g.tot) + (g.nSeasons > 2 ? chowCountNote(g.nSeasons, lang) : '') + '</td>'
+      + '<td class="num bold">' + fmtN(g.tot) + '</td>'
       + '<td class="ctn">' + chowOwnerCell(ctc) + '</td>'
       + '<td class="ctn">' + chowThekCell(ctc) + '</td></tr>';
   });
@@ -2638,10 +2636,10 @@ function printChowkidar(){
     ? '<div class="cornerlabel"><span class="urdu" dir="rtl">نقل برائے چوکیدار</span> — COPY FOR CHOWKIDAR</div>'
     : '<div class="cornerlabel">COPY FOR CHOWKIDAR</div>';
   var seasonsLine = is131 ? "Kharif 2026" : showKh26 ? "Kharif 2025 + Rabi 2026 + Kharif 2026" : "Kharif 2025 + Rabi 2026";
-  var noteEn = is131 ? '' : '<div style="font-size:11px;margin-top:8px">Note: Kharif 2024 and Rabi 2025 old bills are included in the Kharif 2025 column, with an Urdu note against each such farmer. Grand total baqaya: Rs ' + fmtN(gTot) + ' (' + n + ' farmers).</div>';
-  var noteUr = is131 ? '' : '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: خریف 2024 اور ربیع 2025 کے پرانے بل خریف 2025 والے خانے میں شامل ہیں، ہر ایسے کسان کے ساتھ اردو میں لکھا ہے۔ کل بقایا: ' + fmtN(gTot) + ' روپے (' + n + ' کسان)۔</div>';
-  var contactNoteEn = '<div style="font-size:11px;margin-top:8px">Contact numbers shown are exactly as saved in the app (Owner: ' + nOwner + ' of ' + n + ', Thekedar: ' + nThek + ' of ' + n + '). Empty boxes are for writing the number by hand after printing.</div>';
-  var contactNoteUr = '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نمبر وہی لکھے ہیں جو ایپ میں درج ہیں۔ خالی خانے میں پرنٹ کے بعد ہاتھ سے نمبر لکھا جا سکتا ہے۔</div>';
+  var noteEn = is131 ? '' : '<div style="font-size:11px;margin-top:8px">Note: Baqaya 24/25 is included in the Kharif 2025 column. Grand total baqaya: Rs ' + fmtN(gTot) + ' (' + n + ' farmers).</div>';
+  var noteUr = is131 ? '' : '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: بقایا 24/25 خریف 2025 والے خانے میں شامل ہے۔ کل بقایا: ' + fmtN(gTot) + ' روپے (' + n + ' کسان)۔</div>';
+  var contactNoteEn = '<div style="font-size:11px;margin-top:8px">Contact numbers shown are exactly as saved in the app (Owner: ' + nOwner + ' of ' + n + ', Thekedar: ' + nThek + ' of ' + n + '). Empty cells are for writing the number by hand.</div>';
+  var contactNoteUr = '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نمبر وہی لکھے ہیں جو ایپ میں درج ہیں۔ خالی خانے میں ہاتھ سے نمبر لکھا جا سکتا ہے۔</div>';
   var footnote = (lang==="ur" ? noteUr + contactNoteUr : lang==="bi" ? noteUr + noteEn + contactNoteUr + contactNoteEn : noteEn + contactNoteEn);
   var h = corner + '<div style="clear:both"></div>'
     + letterhead(lang, L.unpaidT, seasonsLine, null, n)
