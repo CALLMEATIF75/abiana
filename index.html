@@ -732,7 +732,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.33";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.34";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -3911,7 +3911,7 @@ function barcodeSvg(text, h){
   });
   return '<svg width="168" height="'+h+'" viewBox="0 0 '+units+' '+h+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="'+units+'" height="'+h+'" fill="#fff"/>'+rects+'</svg>';
 }
-var BILL_GREEN = "#064d1c", BILL_BAND = "#0a5c22", BILL_MAROON = "#6e0000"; /* v36.33 gehre rang: header/PSID patti/table/Last Date/amounts/borders print mein wazeh */
+var BILL_GREEN = "#064d1c", BILL_BAND = "#0a5c22", BILL_MAROON = "#b30000"; /* v36.34 Last Date dark red, baqi gehre rang: header/PSID patti/table/Last Date/amounts/borders print mein wazeh */
 function billHeaderHtml(copyLabel, seasonVal, psidVal, hasPsid){
   var codes = hasPsid
     ? '<div style="display:flex;gap:14px;align-items:flex-start">'
@@ -3962,7 +3962,7 @@ function billAmountsHtml(b, within, lateFee, after){
       + '<span style="font-size:15.5px;font-weight:900">Rs ' + fmtN(val) + '</span></div>';
   }
   var ld = longDate(lastDateOf(b));
-  return (ld ? '<div style="background:' + BILL_MAROON + ';border:2.5px solid #4d0000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-size:17px;font-weight:900;padding:5px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
+  return (ld ? '<div style="background:' + BILL_MAROON + ';border:2.5px solid #7a0000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-size:17px;font-weight:900;padding:5px 10px">Last Date:&nbsp; ' + esc(ld) + '</div>' : '')
     + row("Amount Within Due Date", within, true, "#c4e3b2")
     + row("Late Fee (Jurmana)", lateFee, false, "#fff3cd")
     + row("Amount After Due Date", after, true, "#f2b8b5");
