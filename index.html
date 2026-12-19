@@ -313,7 +313,8 @@ nav button.on .ic{filter:none}
      is liye bill bara karke dono copies page mein phaila di hain,
      phir bhi A4/Letter dono par aik hi page. */
   #printArea *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
-  #printArea .billdoc-full{min-height:252mm;display:flex;flex-direction:column;justify-content:space-between;zoom:1.04}
+  #printArea .billdoc-full{height:calc(100vh - 2mm);min-height:calc(100vh - 2mm);display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box}
+  #printArea .billdoc-full .billcopy{flex:1 1 0;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
   thead{display:table-header-group}
   tr{break-inside:avoid}
 }
@@ -352,9 +353,13 @@ nav button.on .ic{filter:none}
 #printArea .cornerlabel{float:right;border:2px solid #000;padding:4px 12px;font-weight:800;font-size:13.5px;margin:0 0 6px 10px;background:#fff}
 #printArea .chowinst{text-align:center;font-size:14px;line-height:1.9;margin:5px 0 0}
 #printArea .chowline{text-align:center;font-weight:800;font-size:13px;margin:1px 0}
-#printArea table.chow{font-size:11px}
-#printArea table.chow th{font-size:10.5px;padding:3px 5px}
-#printArea table.chow td{padding:3px 5px}
+#printArea table.chow{font-size:10.5px}
+#printArea table.chow th{font-size:10px;padding:3px 4px}
+#printArea table.chow td{padding:3px 4px;vertical-align:middle}
+#printArea table.chow td.ctn{text-align:center}
+#printArea table.chow .ctnum{font-size:11.5px;white-space:nowrap}
+#printArea .chowblank{display:block;min-height:27px;border:1.5px dashed #777;border-radius:3px;margin:1px 0;background:#fff}
+#printArea table.chow .urdu{font-size:14.5px;line-height:1.65}
 #printArea [dir="rtl"] table{direction:rtl}
 #printArea [dir="rtl"] th,#printArea [dir="rtl"] td{text-align:right}
 #printArea [dir="rtl"] td.num,#printArea [dir="rtl"] th.num{text-align:left}
@@ -728,7 +733,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,158,11,.65);o
    A1 (Professional Standards): a date, a price, a threshold or a version that
    appears in more than one place lives here, named, once. Nothing below
    hard-codes these values — change the constant, every use follows. */
-var APP_VERSION = "v36.25";            /* app version — sw.js CACHE must match at deploy */
+var APP_VERSION = "v36.26";            /* app version — sw.js CACHE must match at deploy */
 var OUTLET_NO = "12925";            /* irrigation outlet / moga number (About panel, consumer numbers) */
 var RING_CIRCUMFERENCE = 213.6;     /* dashboard collection ring: circumference of r=34 (must match stroke-dasharray="213.6" in the hero SVG) */
 var TOP_DEFAULTERS_COUNT = 5;       /* dashboard "Needs Attention" rows */
@@ -2563,6 +2568,28 @@ function farmerTotals(onlySeason){
   }).sort(function(a, b){ return a.khata - b.khata; });
 }
 
+/* Chowkidar contact cells (user, 19 Dec 2026): jo contact data mein hai
+   wohi accurate show ho, jo nahi hai us ka box bilkul khaali rahe taake
+   print ke baad haath se likha ja sakay. Koi number khud se nahi banta. */
+function chowOwnerCell(c){
+  if(c.owner) return '<span class="ctnum" dir="ltr">' + esc(fmtPhone(c.owner)) + '</span>';
+  return '<span class="chowblank">&nbsp;</span>';
+}
+function chowThekCell(c){
+  var nm = c.tkName ? '<span class="urdu">' + esc(c.tkName) + '</span>' : '';
+  if(c.thekedar) return nm + (nm ? '<br>' : '') + '<span class="ctnum" dir="ltr">' + esc(fmtPhone(c.thekedar)) + '</span>';
+  return nm + '<span class="chowblank">&nbsp;</span>';
+}
+function chowContactLabel(kind, lang){
+  if(kind==="owner"){
+    if(lang==="ur") return "مالک کا نمبر";
+    if(lang==="bi") return "Owner Contact / مالک کا نمبر";
+    return "Owner Contact";
+  }
+  if(lang==="ur") return "ٹھیکیدار (نام / نمبر)";
+  if(lang==="bi") return "Thekedar / ٹھیکیدار";
+  return "Thekedar (Name / No.)";
+}
 function printChowkidar(){
   var lang = $("pLang").value, L = LBL[lang];
   /* v31 (Numberdar, 26 Nov 2026): while Kharif 2026 recovery has not started,
@@ -2573,17 +2600,23 @@ function printChowkidar(){
   var is131 = currentVillage === "chak131";
   var showKh26 = !is131 && seasonStarted("kharif2026");
   var rowsHtml = "", n = 0, gKh25 = 0, gRb26 = 0, gKh26 = 0, gTot = 0;
+  var nOwner = 0, nThek = 0;
   farmerTotals().forEach(function(g){
     n++;
+    var ctc = getContact(g.khata);
+    if(ctc.owner) nOwner++;
+    if(ctc.tkName || ctc.thekedar) nThek++;
     gKh25 += is131 ? (g.per.kharif2026_131 || 0) : g.per.kharif2025; gRb26 += g.per.rabi2026; gKh26 += g.per.kharif2026; gTot += g.tot;
     var nb = g.rep;
     rowsHtml += '<tr><td>' + n + '</td><td>' + g.khata + '</td><td>' + chowFarmerCell(nb, lang) + '</td><td>' + chowFatherCell(nb, lang) + '</td>'
       + '<td class="num">' + ((is131 ? g.per.kharif2026_131 : g.per.kharif2025) ? fmtN(is131 ? g.per.kharif2026_131 : g.per.kharif2025) : '—') + '</td>'
       + (is131 ? '' : '<td class="num">' + (g.per.rabi2026 ? fmtN(g.per.rabi2026) : '—') + '</td>')
       + (showKh26 ? '<td class="num">' + (g.per.kharif2026 ? fmtN(g.per.kharif2026) : '—') + '</td>' : '')
-      + '<td class="num bold">' + fmtN(g.tot) + (g.nSeasons > 2 ? chowCountNote(g.nSeasons, lang) : '') + '</td></tr>';
+      + '<td class="num bold">' + fmtN(g.tot) + (g.nSeasons > 2 ? chowCountNote(g.nSeasons, lang) : '') + '</td>'
+      + '<td class="ctn">' + chowOwnerCell(ctc) + '</td>'
+      + '<td class="ctn">' + chowThekCell(ctc) + '</td></tr>';
   });
-  if(!n) rowsHtml = '<tr><td colspan="' + (is131 ? 6 : showKh26 ? 8 : 7) + '" style="text-align:center">—</td></tr>';
+  if(!n) rowsHtml = '<tr><td colspan="' + (is131 ? 8 : showKh26 ? 10 : 9) + '" style="text-align:center">—</td></tr>';
   var corner = lang==="ur"
     ? '<div class="cornerlabel urdu">نقل برائے چوکیدار</div>'
     : lang==="bi"
@@ -2592,23 +2625,26 @@ function printChowkidar(){
   var seasonsLine = is131 ? "Kharif 2026" : showKh26 ? "Kharif 2025 + Rabi 2026 + Kharif 2026" : "Kharif 2025 + Rabi 2026";
   var noteEn = is131 ? '' : '<div style="font-size:11px;margin-top:8px">Note: Totals include Kharif 2024 and Rabi 2025 dues where applicable.</div>';
   var noteUr = is131 ? '' : '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نوٹ: کل بقایا میں جہاں لاگو ہو، خریف 2024 اور ربیع 2025 کا بقایا بھی شامل ہے۔</div>';
-  var footnote = lang==="ur" ? noteUr : lang==="bi" ? noteUr + noteEn : noteEn;
+  var contactNoteEn = '<div style="font-size:11px;margin-top:8px">Contact numbers shown are exactly as saved in the app (Owner: ' + nOwner + ' of ' + n + ', Thekedar: ' + nThek + ' of ' + n + '). Empty boxes are for writing the number by hand after printing.</div>';
+  var contactNoteUr = '<div class="urdu" dir="rtl" style="font-size:16px;margin-top:8px">نمبر وہی لکھے ہیں جو ایپ میں درج ہیں۔ خالی خانے میں پرنٹ کے بعد ہاتھ سے نمبر لکھا جا سکتا ہے۔</div>';
+  var footnote = (lang==="ur" ? noteUr + contactNoteUr : lang==="bi" ? noteUr + noteEn + contactNoteUr + contactNoteEn : noteEn + contactNoteEn);
   var h = corner + '<div style="clear:both"></div>'
     + letterhead(lang, L.unpaidT, seasonsLine, null, n)
     + '<div class="chowinst urdu" dir="rtl">درج ذیل کاشتکاروں کو مطلع کریں کہ ان کے ذمے آبیانہ کی درج شدہ رقم باقی ہے۔</div>'
     + '<div class="chowline">Last date for payment: ' + esc(longDate(latestLastDate())) + '</div>'
     + '<div class="chowline urdu" dir="rtl">آخری تاریخ: ' + esc(urLongDate(latestLastDate())) + '</div>'
-    + '<table class="chow"><colgroup>' + (is131 ? '<col style="width:5%"><col style="width:8%"><col style="width:27%"><col style="width:23%"><col style="width:17%"><col style="width:20%">' : showKh26
-      ? '<col style="width:4%"><col style="width:6%"><col style="width:22%"><col style="width:19%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:16%">'
-      : '<col style="width:4%"><col style="width:6%"><col style="width:24%"><col style="width:21%"><col style="width:12%"><col style="width:12%"><col style="width:21%">')
+    + '<table class="chow"><colgroup>' + (is131 ? '<col style="width:4%"><col style="width:7%"><col style="width:19%"><col style="width:16%"><col style="width:12%"><col style="width:14%"><col style="width:14%"><col style="width:14%">' : showKh26
+      ? '<col style="width:3%"><col style="width:5%"><col style="width:15%"><col style="width:13%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:11%"><col style="width:14%"><col style="width:15%">'
+      : '<col style="width:3%"><col style="width:5%"><col style="width:17%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:13%"><col style="width:14%"><col style="width:15%">')
     + '</colgroup><thead><tr><th>' + esc(L.sr) + '</th><th>' + esc(L.khata) + '</th><th>' + esc(L.farmer) + '</th><th>' + esc(L.father) + '</th>'
     + '<th class="num">' + esc(chowSeasonLabel(is131 ? "kharif2026_131" : "kharif2025", lang)) + '</th>' + (is131 ? '' : '<th class="num">' + esc(chowSeasonLabel("rabi2026", lang)) + '</th>')
     + (showKh26 ? '<th class="num">' + esc(chowSeasonLabel("kharif2026", lang)) + '</th>' : '')
-    + '<th class="num">' + esc(L.totB) + '</th></tr></thead><tbody>'
+    + '<th class="num">' + esc(L.totB) + '</th>'
+    + '<th>' + esc(chowContactLabel("owner", lang)) + '</th><th>' + esc(chowContactLabel("thek", lang)) + '</th></tr></thead><tbody>'
     + rowsHtml
     + '<tr class="tot"><td colspan="4">' + esc(L.total) + ' (' + n + ')</td><td class="num">' + fmtN(gKh25) + '</td>' + (is131 ? '' : '<td class="num">' + fmtN(gRb26) + '</td>')
     + (showKh26 ? '<td class="num">' + fmtN(gKh26) + '</td>' : '')
-    + '<td class="num">' + fmtN(gTot) + '</td></tr></tbody></table>'
+    + '<td class="num">' + fmtN(gTot) + '</td><td></td><td></td></tr></tbody></table>'
     + footnote
     + sigBlock(lang) + docFoot(lang==="ur" ? "نقل برائے چوکیدار — بقایا آبیانہ کی فہرست" : "COPY FOR CHOWKIDAR — Outstanding Abiana List");
   doPrint(h, lang, false, "Chowkidar Report — " + villageMeta().short);
@@ -4014,7 +4050,7 @@ function farmerBillHtml(b){
         + '<div style="flex:1.4;font-size:15px;font-weight:900">Amount Received: <span style="display:inline-block;border-bottom:1px solid #888;width:55%">&nbsp;</span></div>'
         + '<div style="flex:1;font-size:15px;font-weight:900">Date: <span style="display:inline-block;border-bottom:1px solid #888;width:62%">&nbsp;</span></div></div>';
     }
-    return '<div>' + h + '</div>';
+    return '<div class="billcopy">' + h + '</div>';
   }
   /* Paid bill: sirf customer copy. Unpaid/partial: Numberdar copy neeche. */
   return '<div class="billdoc' + (rem > 0 ? ' billdoc-full' : '') + '" style="color:#000;padding:2px;font-size:13px">'
