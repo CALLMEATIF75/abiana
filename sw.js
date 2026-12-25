@@ -1,6 +1,6 @@
 /* Abiana Manager — service worker (offline-capable; document is network-first
    so baked-data fixes reach the phone on the next open, assets cache-first) */
-var CACHE = 'abiana-manager-v36.38';
+var CACHE = 'abiana-manager-v36.39';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (e) {
